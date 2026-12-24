@@ -1,0 +1,25 @@
+import Foundation
+
+extension SceneRenderSettings {
+    /// The part of the settings a content is built for: HDR (decided at load, 0x14010e612…
+    /// 0x14010e6da), the shadow and volumetrics qualities (the engine combos and the volumetric
+    /// passes are compiled for them), the particle budget and the texture reduction (textures load
+    /// for it). The rest WE applies per frame, and so does the renderer: the reflection copy
+    /// (render flag 0x80, 0x140180a8c), whether bloom runs (flag 0x40, 0x140180a41), the render
+    /// resolution and the scene detail. Changing only those needs no new content (test-risks LR19,
+    /// LR24).
+    struct ContentKey: Equatable {
+        var hdr: Bool
+        var shadows: GSLightingQuality
+        var volumetrics: GSLightingQuality
+        /// `SHADOW_PCSS_ENABLED` is compiled in (`softShadowsActive`).
+        var softShadows: Bool
+        var particleBudget: GSParticleBudget
+        var textureReduction: Int
+    }
+
+    var contentKey: ContentKey {
+        ContentKey(hdr: postProcessing.allowsHDR, shadows: shadows, volumetrics: volumetrics, softShadows: softShadowsActive,
+                   particleBudget: particleBudget, textureReduction: textureReduction)
+    }
+}

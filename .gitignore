@@ -1,0 +1,20 @@
+# Xcode
+
+## User settings
+xcuserdata/
+
+# Locally signed Command Line Tools builds
+/dist/
+/.build/
+.DS_Store
+
+/SceneEngine/.build/
+/SceneEngine/.swiftpm/
+
+# Local SDK output and per-machine settings
+/SteamSupport/SteamHelper/**/bin/
+/SteamSupport/SteamHelper/**/obj/
+.env
+.env.*
+*.user
+*.pfx

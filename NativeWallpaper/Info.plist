@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.openwallpaperengine.desktops.LockWallpaper</string>
+<key>CFBundleExecutable</key><string>LockWallpaper</string>
+<key>CFBundleName</key><string>Wallpaper Spaces</string>
+<key>CFBundleDisplayName</key><string>Wallpaper Spaces</string>
+<key>CFBundlePackageType</key><string>XPC!</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleShortVersionString</key><string>0.9.0</string>
+<key>CFBundleVersion</key><string>8</string>
+<key>LSMinimumSystemVersion</key><string>26.0</string>
+<key>EXAppExtensionAttributes</key><dict><key>EXExtensionPointIdentifier</key><string>com.apple.wallpaper</string></dict>
+<key>NSHumanReadableCopyright</key><string>Wallpaper Spaces · Contains MIT-licensed Glimmer code, © 2026 Glimmer contributors. Includes MIT-licensed Phosphene interface shims, © 2026 kageroumado.</string>
+</dict></plist>
