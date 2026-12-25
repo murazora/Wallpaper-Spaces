@@ -25,7 +25,7 @@ WALLPAPER_ARCH=x86_64 ./script/build_and_run.sh --build
 - 主程序和 SceneCompiler 目标为 macOS 13，内置 Metal 着色器按 Metal 3.0 编译。CPU 上传的纹理使用显卡的默认存储方式，GPU 解码的纹理使用私有存储。[Apple 的 Intel 和 AMD 显卡资源存储说明](https://developer.apple.com/documentation/metal/choosing-a-resource-storage-mode-for-intel-and-amd-gpus)
 - 只有 macOS 26 使用按桌面切换系统底图的接口。锁屏扩展是单独的可执行文件，最低版本为 26。旧系统隐藏相应设置和菜单。
 - Steam 组件按操作系统和处理器打包，自带 .NET 10 运行时。可用 `WALLPAPER_STEAM_HELPER` 指向自行构建的同架构可执行文件。若路径中没有 dotnet，脚本可复用项目中 `.build/osx-arm64` 或 `.build/osx-x64` 里的构建。macOS 13 超出 [Microsoft 的 .NET 10 支持范围](https://learn.microsoft.com/zh-cn/dotnet/core/install/macos)。本地视频无需登录 Steam。
-- `xcrun swift script/make_icon.swift` 可重新绘制 16 至 1024 像素的程序图标。程序坞、访达与墙纸扩展使用同一套图形，菜单栏图标以 AppKit 模板图绘制。
+- `xcrun swift script/make_icon.swift` 会重新绘制 16 至 1024 像素的山谷图标，并同步更新首页的 `Docs/Icon.png`。程序坞、访达与墙纸扩展共用这套图形。菜单栏使用单独绘制的 18 点单色山谷，亮色和深色由 AppKit 自动切换。
 
 ## 离线验证
 

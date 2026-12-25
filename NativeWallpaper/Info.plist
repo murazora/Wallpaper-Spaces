@@ -7,8 +7,8 @@
 <key>CFBundleDisplayName</key><string>Wallpaper Spaces</string>
 <key>CFBundlePackageType</key><string>XPC!</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-<key>CFBundleShortVersionString</key><string>0.10.0</string>
-<key>CFBundleVersion</key><string>9</string>
+<key>CFBundleShortVersionString</key><string>0.10.1</string>
+<key>CFBundleVersion</key><string>10</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>EXAppExtensionAttributes</key><dict><key>EXExtensionPointIdentifier</key><string>com.apple.wallpaper</string></dict>
 <key>NSHumanReadableCopyright</key><string>Wallpaper Spaces · Contains MIT-licensed Glimmer code, © 2026 Glimmer contributors. Includes MIT-licensed Phosphene interface shims, © 2026 kageroumado.</string>

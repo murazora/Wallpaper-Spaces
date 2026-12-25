@@ -1,34 +1,40 @@
 import Cocoa
 
-/// A monochrome version of the app mark. AppKit handles light/dark,
-/// highlighting and accessibility contrast without a tinted background.
+/// The template retains the valley silhouette at menu-bar sizes.
+/// All open areas are transparent so AppKit can tint it for each background.
 enum StatusArtwork {
     static func image() -> NSImage {
         let icon = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
             guard let c = NSGraphicsContext.current?.cgContext else { return false }
             c.saveGState()
             defer { c.restoreGState() }
-            c.beginTransparencyLayer(auxiliaryInfo: nil)
             c.setFillColor(CGColor(gray: 0, alpha: 1))
             c.setStrokeColor(CGColor(gray: 0, alpha: 1))
-            c.setLineCap(.round)
-            c.setLineWidth(1.45)
-            let moon = CGRect(x: 5.2, y: 2.0, width: 10.8, height: 10.8)
-            c.fillEllipse(in: moon)
-            c.fillEllipse(in: CGRect(x: 1.3, y: 4, width: 2.7, height: 2.7))
-            func wave(_ y: CGFloat) {
-                c.move(to: .init(x: 1, y: y))
-                c.addCurve(to: .init(x: 17, y: y - 0.6), control1: .init(x: 6, y: y - 2.2),
-                           control2: .init(x: 10, y: y + 5.0))
-                c.strokePath()
-            }
-            wave(9.7)
-            wave(12.9)
-            c.addEllipse(in: moon)
+
+            let frame = CGPath(roundedRect: CGRect(x: 1.25, y: 2.75, width: 15.5, height: 12.5),
+                               cornerWidth: 2.75, cornerHeight: 2.75, transform: nil)
+            c.addPath(frame)
+            c.setLineWidth(1.5)
+            c.strokePath()
+            c.addPath(frame)
             c.clip()
-            c.setBlendMode(.clear)
-            wave(9.7)
-            c.endTransparencyLayer()
+
+            c.move(to: CGPoint(x: 0, y: 6.05))
+            c.addCurve(to: CGPoint(x: 8.15, y: 9.95), control1: CGPoint(x: 3.25, y: 6.05),
+                       control2: CGPoint(x: 5.5, y: 9.4))
+            c.addCurve(to: CGPoint(x: 2.45, y: 16), control1: CGPoint(x: 5.36, y: 11.62),
+                       control2: CGPoint(x: 3.33, y: 12.82))
+            c.addLine(to: CGPoint(x: 0, y: 16))
+            c.closePath()
+
+            c.move(to: CGPoint(x: 4.2, y: 16))
+            c.addCurve(to: CGPoint(x: 9.82, y: 10.65), control1: CGPoint(x: 5.3, y: 12.98),
+                       control2: CGPoint(x: 7.7, y: 11.95))
+            c.addCurve(to: CGPoint(x: 18, y: 6.2), control1: CGPoint(x: 12.29, y: 9.13),
+                       control2: CGPoint(x: 14.58, y: 6.2))
+            c.addLine(to: CGPoint(x: 18, y: 16))
+            c.closePath()
+            c.fillPath()
             return true
         }
         icon.isTemplate = true

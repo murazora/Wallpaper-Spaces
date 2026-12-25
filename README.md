@@ -3,8 +3,8 @@
 <p align="center">给 Mac 的每个桌面单独设置动态壁纸。拖过去就能换，其他桌面照旧。</p>
 
 <p align="center">
-  <strong><a href="https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.0/Wallpaper-Spaces-0.10.0-macOS-arm64.zip">下载 Apple 芯片版</a></strong>
- 　·　<strong><a href="https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.0/Wallpaper-Spaces-0.10.0-macOS-x86_64.zip">下载 Intel 版</a></strong>
+  <strong><a href="https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.1/Wallpaper-Spaces-0.10.1-macOS-arm64.zip">下载 Apple 芯片版</a></strong>
+ 　·　<strong><a href="https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.1/Wallpaper-Spaces-0.10.1-macOS-x86_64.zip">下载 Intel 版</a></strong>
  　·　<a href="https://github.com/murazora/Wallpaper-Spaces/releases/latest">最新版本</a>
 </p>
 
@@ -26,7 +26,7 @@ https://github.com/user-attachments/assets/3530039a-187c-4461-9781-5d435c19ec20
 
 最低系统版本为 macOS 13，场景壁纸需要 Metal。我们在运行 macOS 26 的 Apple 芯片 Mac 上测试了两个版本，Intel 版通过 Rosetta 运行。macOS 13、14、15 和 Intel 实机尚未验证。
 
-安装包采用本地签名，未经 Apple 公证。首次打开前可核对 [SHA-256 校验值](https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.0/Wallpaper-Spaces-0.10.0-SHA256.txt)。如果 macOS 提示无法验证开发者，请参阅 [Apple 的说明](https://support.apple.com/zh-cn/102445)，也可以[从源码编译](Docs/Build.md)。
+安装包采用本地签名，未经 Apple 公证。首次打开前可核对 [SHA-256 校验值](https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.1/Wallpaper-Spaces-0.10.1-SHA256.txt)。如果 macOS 提示无法验证开发者，请参阅 [Apple 的说明](https://support.apple.com/zh-cn/102445)，也可以[从源码编译](Docs/Build.md)。
 
 ## 给桌面换壁纸
 

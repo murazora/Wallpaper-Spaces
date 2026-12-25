@@ -12,7 +12,7 @@ stage="$(mktemp -d -t CheckWallpaperBuild)"
 trap 'rm -rf "$stage"' EXIT
 codesign --verify --deep --strict "$app"
 python3 - "$app" "$stage" <<'PY'
-import os, plistlib, subprocess, sys
+import os, plistlib, struct, subprocess, sys
 from pathlib import Path
 def require(condition, message):
     if not condition:
@@ -31,9 +31,22 @@ require(info["LSMinimumSystemVersion"] == target, "Wrong player deployment targe
 require(lock["LSMinimumSystemVersion"] == "26.0", "Wrong wallpaper provider target")
 require((dist / "Resources/AppIcon.icns").stat().st_size > 0, "Missing app icon")
 require((dist / "Resources/default.metallib").stat().st_size > 0, "Missing shader library")
-require((extension / "Resources/LockWallpaper.png").read_bytes() ==
-        Path("Open Wallpaper Engine/Resources/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png").read_bytes(),
+art = Path("Open Wallpaper Engine/Resources/Assets.xcassets/AppIcon.appiconset")
+require((extension / "Resources/LockWallpaper.png").read_bytes() == (art / "icon_512x512@2x.png").read_bytes(),
         "Unexpected wallpaper provider icon")
+require(Path("Docs/Icon.png").read_bytes() == (art / "icon_256x256.png").read_bytes(),
+        "README and application artwork differ")
+unpacked = stage / "AppIcon.iconset"
+subprocess.run(["iconutil", "-c", "iconset", "-o", unpacked, dist / "Resources/AppIcon.icns"], check=True)
+for points in (16, 32, 128, 256, 512):
+    for scale, suffix in ((1, ""), (2, "@2x")):
+        image = unpacked / f"icon_{points}x{points}{suffix}.png"
+        with image.open("rb") as fp:
+            header = fp.read(24)
+        pixels = points * scale
+        require(header[:8] == b"\x89PNG\r\n\x1a\n" and header[12:16] == b"IHDR"
+                and struct.unpack(">II", header[16:24]) == (pixels, pixels), f"Wrong size for {image.name}")
+print("PASS 10 macOS icon renditions, README and extension artwork")
 for binary, version in [(dist / "MacOS/OWESpaces", target), (dist / "Helpers/SceneCompiler", target),
                         (dist / "Helpers/owe-steam-helper", None), (extension / "MacOS/LockWallpaper", "26.0")]:
     actual = subprocess.check_output(["xcrun", "lipo", "-archs", binary], text=True).strip()
