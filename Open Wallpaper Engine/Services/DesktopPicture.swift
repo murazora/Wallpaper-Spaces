@@ -25,7 +25,7 @@ struct SpacePictures: PictureAccess {
     private let setPicture: Setter
 
     init?() {
-        guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26,
+        guard DesktopSupport.current.systemPictures,
               let library = Self.library,
               let read = dlsym(library, "DesktopPictureCopyDisplayForSpace"),
               let write = dlsym(library, "DesktopPictureSetDisplayForSpace") else { return nil }

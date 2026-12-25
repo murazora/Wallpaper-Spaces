@@ -147,7 +147,7 @@ private struct DesktopRow: View {
         }
         .animation(.easeInOut(duration: 0.16), value: hovered)
         .animation(.easeInOut(duration: 0.18), value: done)
-        .onChange(of: drag.candidate?.folder) { _, folder in if folder == nil { targeted = false } }
+        .wallpaperChange(of: drag.candidate?.folder) { folder in if folder == nil { targeted = false } }
         .contextMenu { DesktopCommands(space: space, player: player) }
         .dropDestination(for: WallpaperTicket.self) { tickets, _ in
             drag.receive(tickets, target: .desktop(space.id), player: player)

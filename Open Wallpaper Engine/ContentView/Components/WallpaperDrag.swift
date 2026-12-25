@@ -16,45 +16,69 @@ struct WallpaperTicket: Codable, Transferable, Equatable {
     @Published private(set) var candidate: WEWallpaper?
     @Published private(set) var completed: String?
     private var pending: (ticket: WallpaperTicket, item: WEWallpaper, acquire: ((String) -> Void)?)?
-    private var sessionID: DragSession.ID?
+    private var sessionID: AnyHashable?
+    private let discover: () -> DesktopLayout
+    private let showDropPanels: Bool
+
+    init(discover: @escaping () -> DesktopLayout = DesktopDiscovery.read, showDropPanels: Bool = true) {
+        self.discover = discover
+        self.showDropPanels = showDropPanels
+    }
     private var panels: [NSPanel] = []
     private var feedback: Task<Void, Never>?
     private var cleanup: Task<Void, Never>?
     private var mouseRelease: Task<Void, Never>?
 
+    @available(macOS 26, *)
     func update(_ session: DragSession, ticket: WallpaperTicket, item: WEWallpaper, player: WallpaperViewModel, acquire: ((String) -> Void)?) {
         switch session.phase {
         case .initial, .active:
-            guard sessionID != session.id else { return }
-            finish()
-            cleanup?.cancel()
-            feedback?.cancel()
-            completed = nil
-            pending = (ticket, item, acquire)
-            candidate = item
-            sessionID = session.id
-            for screen in NSScreen.screens {
-                guard let display = screen.wallpaperDisplayID else { continue }
-                let panel = DesktopDropPanel(screen: screen, display: display, player: player, drag: self)
-                panels.append(panel)
-                panel.orderFrontRegardless()
-            }
-            // If a lazy grid cell disappears mid-drag the source callback
-            // may be lost. Never leave an invisible input surface on screen.
-            mouseRelease = Task { [weak self] in
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: .milliseconds(300))
-                    guard !Task.isCancelled else { return }
-                    if NSEvent.pressedMouseButtons == 0 {
-                        self?.finish()
-                        return
-                    }
-                }
-            }
+            begin(id: AnyHashable(session.id), ticket: ticket, item: item, player: player, acquire: acquire)
         case .ended, .dataTransferCompleted:
-            if sessionID == session.id { finish() }
+            if sessionID == AnyHashable(session.id) { finish() }
         @unknown default:
             finish()
+        }
+    }
+
+    /// SwiftUI before Tahoe has no DragSession callbacks. The provider
+    /// factory runs when a drag actually starts. Issue a fresh capability
+    /// per gesture and use the same process-private Transferable encoding.
+    func legacyProvider(item: WEWallpaper, player: WallpaperViewModel, acquire: ((String) -> Void)?) -> NSItemProvider {
+        let ticket = WallpaperTicket(id: UUID())
+        let provider = NSItemProvider()
+        provider.register(ticket)
+        begin(id: AnyHashable(ticket.id), ticket: ticket, item: item, player: player, acquire: acquire)
+        return provider
+    }
+
+    private func begin(id: AnyHashable, ticket: WallpaperTicket, item: WEWallpaper, player: WallpaperViewModel,
+                       acquire: ((String) -> Void)?) {
+        guard sessionID != id else { return }
+        finish()
+        cleanup?.cancel()
+        feedback?.cancel()
+        completed = nil
+        pending = (ticket, item, acquire)
+        candidate = item
+        sessionID = id
+        guard showDropPanels else { return }
+        for screen in NSScreen.screens {
+            guard let display = screen.wallpaperDisplayID else { continue }
+            let panel = DesktopDropPanel(screen: screen, display: display, player: player, drag: self)
+            panels.append(panel)
+            panel.orderFrontRegardless()
+        }
+        // Also handles a lazy grid removing the source before the drag ends.
+        mouseRelease = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(120))
+                guard !Task.isCancelled else { return }
+                if NSEvent.pressedMouseButtons == 0 {
+                    self?.finish()
+                    return
+                }
+            }
         }
     }
 
@@ -81,7 +105,8 @@ struct WallpaperTicket: Codable, Transferable, Equatable {
     func receive(_ tickets: [WallpaperTicket], target: WallpaperDropTarget, player: WallpaperViewModel) -> Bool {
         guard let pending, tickets == [pending.ticket] else { return false }
         self.pending = nil
-        guard let space = target.resolve(in: DesktopDiscovery.read()) else {
+        finish()
+        guard let space = target.resolve(in: discover()) else {
             player.notice = "桌面已变化，请重新拖放。"
             return false
         }
@@ -153,7 +178,7 @@ private struct DesktopDropSurface: View {
                     Label(hovered ? "松开以应用到\(space.name)" : "拖到这里，应用到\(space.name)",
                           systemImage: hovered ? "arrow.down.to.line.compact" : "desktopcomputer")
                         .font(.headline).padding(.horizontal, 18).padding(.vertical, 9)
-                        .glassEffect(.regular, in: Capsule())
+                        .dropLabelBackground()
                         .padding(.bottom, 20)
                 }
             }
@@ -194,11 +219,19 @@ struct WallpaperDragSource: ViewModifier {
     @State private var ticket = WallpaperTicket(id: UUID())
 
     func body(content: Content) -> some View {
-        content
-            .draggable(ticket) { WallpaperDragPreview(item: item) }
-            .dragConfiguration(.init(operationsOutsideApp: .init(allowCopy: false)))
-            .onDragSessionUpdated { session in
-                drag.update(session, ticket: ticket, item: item, player: player, acquire: acquire)
+        if #available(macOS 26, *) {
+            content
+                .draggable(ticket) { WallpaperDragPreview(item: item) }
+                .dragConfiguration(.init(operationsOutsideApp: .init(allowCopy: false)))
+                .onDragSessionUpdated { session in
+                    drag.update(session, ticket: ticket, item: item, player: player, acquire: acquire)
+                }
+        } else {
+            content.onDrag {
+                drag.legacyProvider(item: item, player: player, acquire: acquire)
+            } preview: {
+                WallpaperDragPreview(item: item)
             }
+        }
     }
 }

@@ -39,6 +39,7 @@ import Combine
     var selected: WEWallpaper? { library.first { $0.folder == selectedFolder } }
     var lastRate: Float = 1
     var lastVolume: Float = 0.5
+    let support: DesktopSupport
     let menuBarSync: MenuBarSync
     let lockScreen: LockScreenMirror
     private let defaults: UserDefaults
@@ -64,13 +65,18 @@ import Combine
         let display: String
     }
 
-    init(defaults: UserDefaults = .standard, discover: @escaping () -> DesktopLayout = DesktopDiscovery.read) {
+    init(defaults: UserDefaults = .standard, support: DesktopSupport = .current,
+         discover: @escaping () -> DesktopLayout = DesktopDiscovery.read) {
+        self.support = support
         self.defaults = defaults
         self.discover = discover
         let production = Bundle.main.bundleIdentifier == "local.openwallpaperengine.desktops"
-        let index = production ? NativeWallpaperSelection.systemIndex : nil
-        menuBarSync = MenuBarSync(defaults:defaults, index:index)
-        lockScreen = LockScreenMirror(defaults:defaults, directory:production ? LockScreenFeed.directory : nil, index:index)
+        let canUsePictures = production && support.systemPictures
+        let index = canUsePictures ? NativeWallpaperSelection.systemIndex : nil
+        menuBarSync = MenuBarSync(defaults: defaults, index: index, useSystemPictures: canUsePictures)
+        lockScreen = LockScreenMirror(defaults: defaults,
+                                      directory: production && support.lockScreen ? LockScreenFeed.directory : nil,
+                                      index: support.lockScreen ? index : nil)
         assignments = DesktopAssignments(defaults: defaults)
         activity = LibraryActivity.load(from: defaults)
         desktopPlayback = DesktopPlayback.load(from: defaults)
@@ -284,6 +290,7 @@ import Combine
     }
 
     func setLockScreen(_ enabled: Bool) {
+        guard support.lockScreen else { return }
         lockScreen.setEnabled(enabled)
         synchronize()
     }
@@ -301,10 +308,13 @@ import Combine
         }
         var playing: [String: WEWallpaper] = [:]
         for (key, value) in wanted { playing[key.space] = value.2 }
-        if !isAsleep {
-            lockScreen.refreshSelection(layout)
-            lockScreen.reconcile(layout:layout,playing:playing,settings:desktopPlayback)
-            menuBarSync.reconcile(layout, assignments:playing, selected:lockScreen.selected, followLock:lockScreen.enabled)
+        if !isAsleep && support.systemPictures {
+            if support.lockScreen {
+                lockScreen.refreshSelection(layout)
+                lockScreen.reconcile(layout:layout,playing:playing,settings:desktopPlayback)
+            }
+            menuBarSync.reconcile(layout, assignments:playing, selected:lockScreen.selected,
+                                  followLock:support.lockScreen && lockScreen.enabled)
         }
         for (key, window) in windows {
             // Paused video windows retain their last frame during a swipe.
@@ -364,7 +374,7 @@ import Combine
 
     func stop() {
         started = false
-        lockScreen.clear()
+        if support.lockScreen { lockScreen.clear() }
         power = nil
         delayed?.cancel()
         tokens.removeAll()

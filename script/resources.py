@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stage existing macOS assets when actool and xcstringstool are unavailable."""
 import json
+import os
 import plistlib
 from pathlib import Path
 import shutil
@@ -23,14 +24,14 @@ info = {
         'UTTypeConformsTo': ['public.data'],
         'UTTypeDescription': 'Wallpaper Spaces Library Item',
     }],
-    'CFBundleVersion': '8',
-    'CFBundleShortVersionString': '0.9.0',
+    'CFBundleVersion': '9',
+    'CFBundleShortVersionString': '0.10.0',
     'CFBundleIconFile': 'AppIcon',
-    'LSMinimumSystemVersion': '26.0',
+    'LSMinimumSystemVersion': os.environ.get('WALLPAPER_MIN_OS', '13.0'),
     'LSApplicationCategoryType': 'public.app-category.utilities',
     'NSPrincipalClass': 'NSApplication',
     'NSHighResolutionCapable': True,
-    'NSHumanReadableCopyright': 'Open Wallpaper Engine contributors · GPLv3 · modified for macOS 26',
+    'NSHumanReadableCopyright': 'Open Wallpaper Engine contributors · GPLv3 · Wallpaper Spaces',
 }
 (content / 'Info.plist').write_bytes(plistlib.dumps(info))
 assets = src / 'Resources/Assets.xcassets/AppIcon.appiconset'

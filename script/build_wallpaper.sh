@@ -9,7 +9,8 @@ out="$1"
 mode="${2:-release}"
 case "$mode" in release|--test) ;; *) exit 2;; esac
 src="NativeWallpaper"
-target="$(uname -m)-apple-macosx26.0"
+source script/target.sh
+target="$WALLPAPER_ARCH-apple-macosx26.0"
 sdk="$(xcrun --show-sdk-path)"
 stage="$(mktemp -d -t LockWallpaperBuild)"
 trap 'rm -rf "$stage"' EXIT
@@ -20,7 +21,7 @@ flags=(-sdk "$sdk" -target "$target" -swift-version 5 -import-objc-header "$src/
 clangflags=(-target "$target" -isysroot "$sdk" -fobjc-arc)
 cp "$src/Info.plist" "$out/Contents/"
 cp "$src"/Licenses/* "$out/Contents/Resources/"
-cp "Open Wallpaper Engine/Resources/Assets.xcassets/AppIcon.appiconset/ax2kv-dhxen_1024x1024x32 copy 2.png" "$out/Contents/Resources/LockWallpaper.png"
+cp "Open Wallpaper Engine/Resources/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png" "$out/Contents/Resources/LockWallpaper.png"
 if [[ "$mode" == "--test" ]];then
     files+=("Tests/NativeLock.swift" "Tests/TestPattern.swift")
     flags+=(-D LOCK_DIAGNOSTICS)

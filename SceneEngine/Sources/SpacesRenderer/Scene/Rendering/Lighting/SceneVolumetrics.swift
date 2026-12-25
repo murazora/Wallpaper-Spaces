@@ -382,7 +382,7 @@ final class SceneVolumetrics: SceneFrameStage {
         if let farBack { return farBack }
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: 1, height: 1, mipmapped: false)
         descriptor.usage = .shaderRead
-        descriptor.storageMode = .shared
+        // Use Metal's default CPU-writable texture mode on this GPU.
         guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
         var far = SceneVolumeMesh.farDepth
         texture.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: &far, bytesPerRow: 4)

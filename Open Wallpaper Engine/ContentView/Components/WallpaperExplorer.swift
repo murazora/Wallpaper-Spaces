@@ -8,7 +8,7 @@ struct WallpaperExplorer: View {
         let items = viewModel.filtered(player)
         Group {
         if items.isEmpty {
-            ContentUnavailableView {
+            WallpaperEmptyState {
                 Label(player.library.isEmpty ? "导入第一张壁纸" : "没有匹配的壁纸", systemImage: viewModel.section.icon)
             } description: {
                 Text(emptyMessage)
@@ -33,10 +33,10 @@ struct WallpaperExplorer: View {
             .contextMenu { ExplorerGlobalMenu(viewModel: viewModel, wallpaperViewModel: player) }
         }
         }
-        .onChange(of: items.map(\.folder), initial: true) { _, folders in
+        .wallpaperChange(of: items.map(\.folder), initial: true) { folders in
             if !folders.contains(player.selectedFolder ?? "") { player.selectedFolder = folders.first }
         }
-        .onChange(of: player.selectedFolder) { _, folder in
+        .wallpaperChange(of: player.selectedFolder) { folder in
             guard let folder, !items.contains(where:{ $0.folder == folder }) else { return }
             player.selectedFolder = items.first?.folder
         }

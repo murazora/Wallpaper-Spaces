@@ -9,7 +9,7 @@ struct AboutUsView: View {
                 .foregroundStyle(.secondary)
             Text("基于 Open Wallpaper Engine 0.5.2").padding(.top, 12)
             Link("原项目与作者 · haren724", destination: URL(string: "https://github.com/haren724/wallpaper-player-mac")!)
-            Text("GPLv3 · macOS 26").font(.callout).foregroundStyle(.secondary)
+            Text("GPLv3 · macOS 13+").font(.callout).foregroundStyle(.secondary)
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

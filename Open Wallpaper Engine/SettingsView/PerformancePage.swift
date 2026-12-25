@@ -27,7 +27,11 @@ struct PerformancePage: View {
                     ForEach([15, 24, 30, 60], id: \.self) { Text("\($0) FPS").tag($0) }
                 }
             } header: {
-                Label("资源用量", systemImage: "gauge.with.dots.needle.50percent")
+                if #available(macOS 14, *) {
+                    Label("资源用量", systemImage: "gauge.with.dots.needle.50percent")
+                } else {
+                    Label("资源用量", systemImage: "speedometer")
+                }
             } footer: {
                 Text("其他桌面的壁纸自动暂停。开启资源释放可以节省内存，切回时会重新加载。网页在切换桌面或休眠时始终卸载。")
             }

@@ -1,142 +1,89 @@
-# Wallpaper Spaces · 多桌面动态壁纸
+<h1 align="center"><img src="Docs/Icon.png" width="64" height="64" align="absmiddle" alt=""> Wallpaper Spaces</h1>
 
-在 Mac 上为每个桌面指定不同的动态壁纸。拖一张视频到桌面，给另一个桌面设置轮播，剩下的桌面继续用系统墙纸。
+<p align="center">给 Mac 的每个桌面单独设置动态壁纸。拖过去就能换，其他桌面照旧。</p>
 
-**[下载 0.9.0 · Apple 芯片](https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.9.0/Wallpaper-Spaces-0.9.0-macOS26-arm64.zip)**　·　[发布说明与校验值](https://github.com/murazora/Wallpaper-Spaces/releases/tag/v0.9.0)　·　[从源码编译](#编译和测试)
+<p align="center">
+  <strong><a href="https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.0/Wallpaper-Spaces-0.10.0-macOS-arm64.zip">下载 Apple 芯片版</a></strong>
+ 　·　<strong><a href="https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.0/Wallpaper-Spaces-0.10.0-macOS-x86_64.zip">下载 Intel 版</a></strong>
+ 　·　<a href="https://github.com/murazora/Wallpaper-Spaces/releases/latest">最新版本</a>
+</p>
 
-![使用离线示例素材演示壁纸库与多桌面分配](Docs/Library.png)
+https://github.com/user-attachments/assets/3530039a-187c-4461-9781-5d435c19ec20
+
+<p align="center">
+  宣传片　1 分 12 秒　·　<a href="https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.0/Wallpaper-Spaces-1080p60.mp4">下载 1080p 60 帧</a>　·　<a href="https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.0/Wallpaper-Spaces-4K60.mp4">下载 4K 60 帧</a>
+</p>
 
 ## 安装
 
-1. 需要 Apple 芯片和 macOS 26。解压后把完整的 **Wallpaper Spaces.app** 放入「应用程序」。请先退出其他动态壁纸播放器，以免多层画面重叠。
-2. 这是本地签名的独立构建，未经 Apple 公证。如果系统阻止首次打开，请先核对来源和发布页的 SHA-256，阅读 [Apple 关于安全打开 Mac 应用的说明](https://support.apple.com/zh-cn/102445)。也可以自行编译。
-3. 打开应用，导入本地视频或连接创意工坊。把缩略图拖到实际桌面或右侧桌面行上。可在右侧逐个恢复。示例中的壁纸用于界面演示，下载包不含工坊作品。
+在苹果菜单中打开 **关于本机**。芯片名称以 Apple M 开头就选 Apple 芯片版，处理器写着 Intel 就选 Intel 版。退出旧版后解压，把 **Wallpaper Spaces.app** 拖进「应用程序」。
 
-## 锁屏跟随桌面
+| 系统 | 可用功能 |
+| --- | --- |
+| macOS 26 Tahoe | 多桌面壁纸、拖放、轮播、方案、创意工坊，以及可选的锁屏跟随和菜单栏按下时的底色同步 |
+| macOS 14 Sonoma、macOS 15 Sequoia | 多桌面壁纸、拖放、轮播、方案和创意工坊 |
+| macOS 13 Ventura | 可使用本地壁纸、拖放、轮播和方案。Ventura 不在 [.NET 10 的支持列表](https://learn.microsoft.com/zh-cn/dotnet/core/install/macos)内，Steam 组件可能无法运行 |
 
-1. 打开 Wallpaper Spaces 并给当前桌面分配壁纸。右键点程序坞中的应用，选择 **锁屏跟随桌面…**。也可以进入应用的 **设置 → 锁屏**。
-2. 在 **系统设置 → 墙纸** 中关闭 **在所有空间中显示**。找到 **Wallpaper Spaces** 分组，点选其中的墙纸。请保留原来的屏幕保护程序。
-3. 等几秒，回到应用看对应桌面的状态。显示 **跟随 · 静音视频** 或 **跟随 · 静帧** 就表示系统已选用扩展。只在需要跟随的桌面上重复这一步。普通桌面按稳定标识记录，调度中心调整顺序后仍会跟随原桌面。
-4. 在登录后的会话中使用 ⌃⌘Q 锁定 Mac。视频会从独立的静音播放器循环播放，场景和网页只显示预览静帧。未分配桌面保留系统画面。全屏应用沿用该显示器最近所在的普通桌面。
+最低系统版本为 macOS 13，场景壁纸需要 Metal。我们在运行 macOS 26 的 Apple 芯片 Mac 上测试了两个版本，Intel 版通过 Rosetta 运行。macOS 13、14、15 和 Intel 实机尚未验证。
 
-![锁屏跟随设置示例](Docs/LockScreen.png)
+安装包采用本地签名，未经 Apple 公证。首次打开前可核对 [SHA-256 校验值](https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.0/Wallpaper-Spaces-0.10.0-SHA256.txt)。如果 macOS 提示无法验证开发者，请参阅 [Apple 的说明](https://support.apple.com/zh-cn/102445)，也可以[从源码编译](Docs/Build.md)。
 
-选中的内容在解锁前可见。应用要保持运行。锁屏时长、显示器休眠、屏保、密码、开机登录和 FileVault 界面都由系统控制。要停止跟随，可以在应用中恢复相应桌面的系统壁纸。要卸载，请先在系统设置里换回其他墙纸。
+## 给桌面换壁纸
 
-扩展使用 macOS 26 的非公开墙纸接口，系统更新后可能需要重新选择或更新应用。有关兼容性、缓存、许可和测试方法，见[扩展说明](NativeWallpaper/README.md)。
+1. 点 **导入** 或按 **⌘I**，选择 MP4、MOV 等本机可播放的视频。也可以从访达拖进壁纸库。
+2. 把缩略图拖到右侧的 **桌面 2**，看到蓝框后松手。要同时更换几个桌面，勾选对应的行，再点 **应用到 N 个桌面**。
+3. 点 **桌面 3** 右侧的回转箭头，只恢复这个桌面的系统墙纸。取消勾选只改变操作范围。按 **⌘Z** 可以撤销上一次操作。
 
-## 壁纸库和播放
+![壁纸库中的三个位置。1 导入，2 选择目标桌面，3 恢复该桌面的系统墙纸](Docs/Library.png)
 
-- 按 ⌘F 搜索标题、标签、文件夹或 Steam ID，多个关键词用空格隔开。可以查看本机收藏、最近使用和正在使用的壁纸。本机收藏与 Steam 收藏相互独立。按 ⌘Y 静音预览所选的本地视频或场景。
-- 勾选范围后点右侧 **轮播** 或按 ⇧⌘L。每个桌面都能独立设置顺序、随机或手动切换。可从行内菜单或程序坞切到下一张、上一张，或停止轮播并保留当前壁纸。
-- 点右侧 **方案** 保存勾选范围的分配、系统壁纸、轮播与播放规则。可在程序坞和菜单栏切换方案。按 ⌘Z 撤销上一次桌面操作。按 ⌘↩ 应用所选壁纸。
-- 桌面行的更多菜单支持单独暂停、静音和画面缩放。**设置 → 播放** 可以设定电池、低电量、窗口遮挡和其他应用获得焦点时的播放规则，设置场景帧率，以及释放非当前桌面的播放资源。
-- **设置 → 存储** 可查看本地项目和共用素材大小。清理工坊缩略图不会移除下载的壁纸和登录状态。
+下面把「红日」放到桌面 2，再恢复桌面 3。整个过程都可以留在桌面 1。直接拖到窗口外露出的桌面，则会应用到那块屏幕当前的桌面。
+
+![将红日拖到桌面 2 的预览行，随后单独恢复桌面 3 的演示动画](Docs/Drag.webp)
+
+关闭主窗口后，壁纸会继续播放。菜单栏图标被遮住时，右键点程序坞里的 Wallpaper Spaces 也能打开壁纸库、暂停播放或恢复桌面。
 
 ## Steam 创意工坊
 
-打开 **壁纸库 → 创意工坊**，可按本周热门、最新发布或最高评价浏览，或输入关键词后按回车。也可以直接粘贴 Steam 创意工坊详情页链接或数字 ID。左上角的 **筛选结果** 按钮控制左侧栏。点击分组标题可以展开或收起，勾选项目即生效。
+点 **创意工坊**，搜索名称或粘贴作品链接。展开左侧 **筛选结果**，选择类型、年龄分级和分辨率。使用已购买 Wallpaper Engine 的 Steam 账号扫码登录后，就能查看 **我的订阅** 和 **我的收藏**。
 
-1. 点 **登录 Steam**。在手机 Steam 应用中打开 Steam 令牌，扫描本机显示的二维码。核对设备名 Wallpaper Spaces · macOS 和登录信息，再在手机上确认。过期后点“刷新二维码”。请勿分享登录二维码、密码或验证码。
-2. 使用已购买 Wallpaper Engine 的账号。连接后可查看 **我的订阅** 和 **我的收藏**，点击刷新可重新读取列表。应用不代你订阅、取消订阅或修改收藏。无需在 Mac 上安装 Windows 版 Wallpaper Engine。
-3. 点卡片上的下载图标可加入本地壁纸库。将卡片拖到桌面或右侧预览，可在下载完成后应用到目标桌面。勾选多个桌面可批量应用。下载期间如果目标桌面的壁纸发生变化，会保留现状。已入库项目可以离线使用。
-4. 支持场景、系统播放器可解码的视频和自带所需资源的网页。网页需要单独确认，可能运行脚本和访问网络。应用程序与需要基础项目的预设仅供浏览。下载会按队列逐项处理，同一作品合并请求。可以取消项目或重试失败的下载，失败后会继续处理后续项目。临时预览不会直接入库。
-5. 默认退出应用后需重新扫码。勾选“在这台 Mac 的钥匙串中记住登录”后，下一次进入工坊时尝试恢复。本地签名变更后，macOS 可能再次请求访问钥匙串。点 **已连接 Steam → 退出 Steam** 可移除本机保存的登录，已下载壁纸保留。
+点卡片上的下载按钮保存到壁纸库，或把卡片拖到目标桌面，下载完成后自动应用。首次打开场景可能需要下载共用素材。[工坊登录、筛选和场景兼容性](Docs/Guide.md#steam-创意工坊)
 
-创意工坊使用 [SteamHelper 和 DepotDownloader](SteamSupport/README.md)，以独立的沙盒子进程运行。登录信息仅通过进程管道传递，密码和手机验证码不经过应用。访客浏览依赖 Steam 社区公开页面和详情接口，页面或接口变化可能影响浏览。工坊作品的权利归其各自作者所有。
+<img src="Docs/Workshop.png" width="700" alt="创意工坊中的发现、我的订阅、我的收藏、分类筛选和下载按钮">
 
-## 筛选结果
+## 轮播与方案
 
-- 展开 **年龄分级**，可以组合勾选大众化、有争议和成人。发现、订阅与收藏初始只勾选大众化，各页单独记忆。直接粘贴 ID 也遵守分级设置。全部取消时不显示结果。Steam 的返回范围还取决于[账号内容偏好及地区设置](https://help.wallpaperengine.io/zh/interface/exclude.html)。
-- 需要其他类型时，在 **类型** 中勾选场景、视频、网页或应用程序。还可以组合类别、分辨率和标签。点击“重置筛选条件”恢复当前列表的默认筛选。个人列表逐页读取，当前页为空时可以继续翻页。移动设备兼容性依赖 Steam 返回相应标记。
-- 壁纸库使用独立筛选条件，默认显示全部已有项目。没有分级标记的本地项目延续原来的大众化分类。工坊里缺少分级标记的作品只在三档全选时显示。筛选只影响浏览，已经应用的壁纸会继续播放。
+勾选桌面，点 **轮播** 或按 **⇧⌘L**，添加至少两张壁纸。下图给桌面 1 选了三张，每 15 分钟随机换一张。其他桌面可以有自己的列表。
 
-## Scene 场景壁纸
+<img src="Docs/Rotation.png" width="758" alt="从左边添加壁纸，在右边调整顺序、间隔与随机播放">
 
-点击场景卡片右下角的播放图标，在独立窗口里静音预览。壁纸库选中场景后，也可以点右侧标题旁的播放图标预览。关闭预览会清除该次临时下载的场景，已入库的项目保持原样。点下载图标可以保留文件。场景和视频使用同一套桌面分配、暂停和恢复操作。
+<details>
+<summary><strong>把几个桌面的搭配存成方案</strong></summary>
 
-首次预览、下载或拖放场景时，应用通过已验证许可的 Steam 账号获取共用素材。素材存放在应用沙盒的 Library/Application Support/Scenes/assets，供后续场景复用。未下载默认项目及 Windows 程序。使用本地场景时可通过 **创意工坊 → 已连接 Steam → 下载场景共用素材** 先准备这些文件。
+勾选要一起切换的桌面，点 **方案**，输入名称并保存。下次从程序坞或菜单栏选择这个方案，就能一起切换壁纸、轮播与播放规则。
 
-[Metal 场景渲染器](SceneEngine/README.md) 支持 scene.pkg、独立场景描述、图层、粒子、部分特效、模型、动画和 SceneScript。复杂着色器、外部依赖及脚本与 Windows 版可能有差异。没有接入系统音频频谱、媒体会话或快捷方式，依赖这些功能的效果可能停留在初始状态。遇到缺失依赖或不兼容场景时建议先试用预览。
+<img src="Docs/Profiles.png" width="520" alt="桌面方案可以保存当前组合，点应用即可切换">
 
-## 拖放应用
+</details>
 
-从壁纸库按住一张缩略图，拖到目标位置松手即可应用，无需先选中或点击“应用”。拖放只更改一个桌面，不改变批量操作的勾选范围。
+<details>
+<summary><strong>用电池供电时暂停，或在窗口遮住壁纸时暂停</strong></summary>
 
-| 松开位置 | 效果 |
-| --- | --- |
-| 屏幕上露出的桌面 | 应用到该屏幕当时可见的普通桌面 |
-| 右侧任一桌面行 | 应用到该行对应的桌面，无需先切换过去 |
-| 右上方大预览 | 应用到提示文字标明的当前桌面 |
+在 **设置 → 播放** 里按需更改 **使用电池供电时** 和 **壁纸完全被窗口遮住时** 的规则。需要节省内存时，可以打开 **释放非当前桌面的播放资源**。
 
-拖动时蓝框和缩略图会标出目标，松手后会出现短暂的绿色对勾。按 Esc 或拖回无效区域即可取消。使用回转箭头可以立即恢复该桌面的系统壁纸。网页壁纸仍需来源确认。
+<img src="Docs/Playback.png" width="544" alt="播放设置中的电池、遮挡、资源释放和帧率选项">
 
-拖放应用支持本地壁纸库和创意工坊内可播放的项目。访达中的视频和项目文件夹仍可拖入左侧壁纸库导入。拖动壁纸时只在本进程传递临时标识，不会往桌面复制视频文件。
+</details>
 
-## 使用
+## 锁屏跟随桌面
 
-1. 打开“应用程序”里的 **Wallpaper Spaces**。可从菜单栏的叠放播放图标重新打开壁纸库。
-2. 在左侧点选一张壁纸。右侧的每一行都对应调度中心里的一个普通桌面。行内小图和名称表示已经生效的壁纸，复选框表示这次操作的范围。
-3. 勾选桌面后，点 **应用到 N 个桌面**。为其他桌面指定不同视频时，先取消上一组的勾选，再选另一张壁纸和新的桌面。也可以右键点缩略图，直接选择目标桌面。
-4. 恢复一个桌面可点该行右侧的回转箭头。批量恢复时勾选桌面，再点 **将所选桌面恢复为系统壁纸**。取消勾选只改变操作范围。恢复操作保留视频和其他桌面的分配。
-5. 菜单栏图标和程序坞右键菜单都能切换、恢复桌面。关闭主窗口后继续播放。退出应用会停止播放并清除锁屏交接缓存。手动选中的系统墙纸扩展保留，下次启动会重新准备素材。
+仅限 **macOS 26**。给当前桌面分配壁纸，打开 **设置 → 锁屏 → 打开系统墙纸设置**。在系统的「墙纸」中关闭 **在所有空间中显示**，选择 **Wallpaper Spaces**。回到应用点 **刷新**，确认当前桌面出现「跟随」。
 
-新桌面默认显示系统壁纸。全屏应用和分屏空间不参与分配。视频默认静音。底部的暂停、音量和倍速适用于所有视频，多个屏幕同时播放时只允许主屏输出声音。
+<img src="Docs/LockScreen.png" width="564" alt="锁屏设置列出每个桌面的启用状态，底部有打开系统墙纸设置和刷新按钮">
 
-### 导入
+锁定后，视频静音循环，场景和网页显示静帧。未分配的桌面保留系统画面。选中的内容在解锁前可见，屏保和显示器休眠仍由系统控制。[设置、恢复和卸载](Docs/Guide.md#锁屏跟随桌面)
 
-使用 **导入**、⌘I 或拖放。可选本地 MP4、MOV 等 AVFoundation 可播放的视频，或者包含 project.json 的视频、场景及网页项目文件夹。元数据至少需要 file、title、type 字段，建议提供 preview 供缩略图和场景锁屏使用。项目支持 Windows 相对路径，拒绝越界路径、符号链接和不可播放的视频。网页壁纸需要确认来源。支持从右键菜单修改名称和标签。删除项目会影响所有使用该项目的桌面。
+---
 
-这个版本使用独立的沙盒和偏好设置，应用标识为 local.openwallpaperengine.desktops。右键点壁纸库的空白处可以在访达中打开资料库。应用压缩包不含个人壁纸。与旧版同时运行会造成两层视频叠加，使用时请只运行一个版本。
+[完整使用指南](Docs/Guide.md)　·　[编译与测试](Docs/Build.md)　·　[发布记录](https://github.com/murazora/Wallpaper-Spaces/releases)　·　[反馈问题](https://github.com/murazora/Wallpaper-Spaces/issues)
 
-### 菜单栏和恢复
-
-播放窗口覆盖屏幕完整矩形，菜单栏后面和桌面共用同一画面。菜单文字、玻璃效果、明暗和可读性由 macOS 控制。如看不到视频，可在[系统设置 → 菜单栏](https://support.apple.com/zh-cn/guide/mac-help/mchlad96d366/26/mac/26)中检查“显示菜单栏背景”。
-
-**菜单栏选中颜色跟随壁纸**默认关闭。如果点开左侧菜单或右侧状态图标时仍看到原来的底色，可在右上角 Wallpaper Spaces 菜单或“设置 → 通用”中开启。开启后，只为分配了可播放壁纸的普通桌面临时设置系统底图。视频使用一张高清静帧，场景和网页使用项目预览图。macOS 根据这张图片决定按钮按下时的颜色，因此与视频的某一帧可能略有差异。同一份素材会复用静帧，不会按播放帧率写入图片。
-
-已启用锁屏跟随的桌面由扩展提供底图。对其余已分配的桌面，应用会先按桌面和显示器的 UUID 保存原图路径和显示设置。关闭同步、选择“恢复系统壁纸”或正常退出时尝试写回，确认后才清除记录。如果系统底图已被手动更换，会保留新选择。若应用异常中止，记录会保留到下次启动时核对。原图文件请保留在原位置。如果旧版留下的是静帧，恢复时也会回到那张静帧。
-
-此功能依赖 macOS 26 的非公开按桌面设置图片接口。接口不可用时会停用同步。应用不直接修改系统墙纸数据库，也不重启 Dock 或墙纸服务。如果系统返回空配置且不接受原配置，应用会尝试恢复为 macOS 附带的默认图片。航拍、轮播和其他系统动态效果可能需要在系统设置中重新选择。
-
-## 实现和兼容性
-
-- ContentView/Components/WallpaperDrag.swift 使用 SwiftUI 的拖动会话和按进程隔离的 Transferable。拖动期间，AppKit 在每个屏幕的桌面图标上方、普通窗口下方建立临时接收区域。结束或取消后立即撤掉。桌面列表按 UUID 定位，真实桌面松手时按屏幕重新查询。
-
-- SwiftUI 管理图库、复选框和预览。AppKit 负责桌面层窗口、菜单和导入面板。窗口位于系统背景上方和访达图标下方，忽略鼠标输入。
-- Services/DesktopSpaces.swift 以只读方式动态调用 SkyLight 的 SLSMainConnectionID 和 SLSCopyManagedDisplaySpaces。按普通桌面的 UUID 保存分配，序号只用于显示。切换由 NSWorkspace 通知驱动，另有低频刷新以检测新增或重排。私人接口将来可能变化。读取失败时保留分配并停止覆盖，避免错误套用到其他桌面。
-- Services/WallpaperViewModel.swift 在目标桌面首次可见时创建播放窗口。在后台暂停视频并保留最后一帧，切回时继续播放。隐藏的网页会卸载。AVQueuePlayer 与 AVPlayerLooper 独立管理每个视频，播放失败或素材缺失时显示系统壁纸。
-- 本机构建为 Apple Silicon、macOS 26、本地临时签名、启用 App Sandbox 和 Hardened Runtime，未经 Developer ID 公证。请勿当作 App Store 发行包。登录启动沿用设置中的手动选项。
-
-## 编译和测试
-
-安装支持 macOS 26 SDK 的 Xcode Command Line Tools、Swift 6.3、Xcode Metal 工具链、Python 3 和 .NET 9 SDK。已打包的应用自带 Steam 组件和运行时。在仓库目录中运行以下命令。
-
-~~~sh
-./script/build_and_run.sh --test
-./script/test_workflows.sh
-./script/test_native_wallpaper.sh
-./script/test_scene.sh
-dotnet test SteamSupport/SteamHelper/Tests -c Release
-./script/build_and_run.sh --build
-./script/build_and_run.sh --verify
-~~~
-
-不传参数时，脚本会停止项目目录中的旧构建，重新编译并打开 dist/Wallpaper Spaces.app。Codex 环境中的 Run 已绑定此脚本。脚本优先使用独立命令行工具，也可用 DEVELOPER_DIR 指定工具链。支持 --debug、--logs 和 --telemetry。运行开发构建前，请先退出已安装的同名应用，避免重复播放。完整构建使用上述脚本。Xcode 项目包含 Swift 源码，单独运行 Xcode 无法完成场景模块的构建、锁屏扩展与 Steam 组件的打包。可设置 WALLPAPER_STEAM_HELPER 指向自行构建的对应架构组件。没有 dotnet 时脚本可复用本项目 .build 里已有的组件。
-
-测试入口为 Tests/main.swift，按行为命名检查。覆盖拖放目标解析、切换或移除目标桌面、桌面筛选、双显示器数据、重排、分配与恢复、重启持久化、文件缺失、中文路径和越界路径。还检查分级组合、场景路径和元数据、Steam 项目 ID、搜索和筛选、项目类型、导入过程、危险路径与文件夹冲突。菜单栏同步测试模拟系统延迟写入、手动更换底图、原图还原和异常退出后重新启动。测试使用独立偏好设置和临时目录，不修改实际桌面。
-
-Tests/WorkflowTests.swift 在独立的测试沙盒中使用生成的素材和离线工坊响应，验证真实的 AppKit、SwiftUI、AVFoundation、下载队列、桌面方案和预览流程。追加 --snapshots 可导出测试界面。Tests/NativeLock.swift 使用两个临时沙盒程序测试锁屏渲染，不会锁定 Mac 或改变系统设置。
-
-Tests/ScenePlayback.swift 使用临时创建的单图层 scene.pkg，验证 Metal 离屏渲染、暂停、继续和资源释放。通过 script/test_scene.sh 运行，需要支持 Metal 的 Mac 和图形登录会话。该测试不需要网络、Steam 登录或桌面切换。
-
-实机复核时可在两个普通桌面分别设置不同视频，第三个保留系统壁纸。切换后检查菜单栏背景和访达图标，再只恢复第二个桌面，最后重启应用检查第一个桌面的分配。
-
-## 来源与许可
-
-这是 [Open Wallpaper Engine v0.5.2](https://github.com/haren724/wallpaper-player-mac/tree/v0.5.2) 的独立修改版。上游提交为 `a6522eb5eac5a1e0cb968ecaf477314bf698c9b2`。修改于 2026 年 12 月，保留 [GPLv3 许可证](LICENSE) 和 [原作者信息](AUTHORS.md)。
-
-- 主应用与[场景渲染器](SceneEngine/ATTRIBUTION.txt)保留上游许可和作者声明。
-- [Steam 组件](SteamSupport/README.md)独立运行，附带相应源码和第三方许可。
-- [锁屏墙纸扩展](NativeWallpaper/README.md)包含修改过的 Glimmer 和 Phosphene 代码，保留两份 MIT 许可。
-- 此项目由社区独立维护，与 Apple、Valve 和 Wallpaper Engine 团队无隶属关系。请遵守工坊作者的使用条件。
+基于 [Open Wallpaper Engine v0.5.2](https://github.com/haren724/wallpaper-player-mac/tree/v0.5.2) 独立开发，保留 [GPLv3](LICENSE) 和[原作者署名](AUTHORS.md)。界面截图使用离线演示数据。安装包不含演示壁纸、工坊作品或商业版素材。项目与 Apple、Valve 及 Wallpaper Engine 团队无隶属关系。

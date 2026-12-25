@@ -33,19 +33,20 @@ struct WallpaperPreview: View {
                         if drag.candidate != nil, let current {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 11)
-                                    .fill(.black.opacity(targeted ? 0.18 : 0.36))
-                                    .strokeBorder(Color.accentColor.opacity(targeted ? 1 : 0), lineWidth: 3)
+                                    .fill(Color.black.opacity(targeted ? 0.18 : 0.36))
+                                    .overlay(RoundedRectangle(cornerRadius: 11)
+                                        .strokeBorder(Color.accentColor.opacity(targeted ? 1 : 0), lineWidth: 3))
                                 Label((targeted ? "松开以应用到" : "拖到这里应用到") + current.name,
                                       systemImage: targeted ? "arrow.down.circle.fill" : "desktopcomputer")
                                     .font(.headline).padding(.horizontal, 14).padding(.vertical, 9)
-                                    .glassEffect(.regular, in: Capsule())
+                                    .dropLabelBackground()
                             }
                             .allowsHitTesting(false)
                         }
                     }
                     .contentShape(Rectangle())
                     .animation(.easeOut(duration: 0.15), value: targeted)
-                    .onChange(of: drag.candidate?.folder) { _, folder in if folder == nil { targeted = false } }
+                    .wallpaperChange(of: drag.candidate?.folder) { folder in if folder == nil { targeted = false } }
                     .dropDestination(for: WallpaperTicket.self) { tickets, _ in
                         guard let current else { return false }
                         return drag.receive(tickets, target: .desktop(current.id), player: player)

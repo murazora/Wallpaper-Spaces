@@ -7,6 +7,13 @@ func check(_ truth: @autoclosure () -> Bool, _ reason: String) {
     print("PASS", reason)
 }
 
+for major in [13, 14, 15, 27] {
+    let support = DesktopSupport(version: major, includesProvider: true)
+    check(!support.systemPictures && !support.lockScreen, "do not use Tahoe wallpaper SPI on macOS \(major)")
+}
+check(DesktopSupport(version: 26, includesProvider: true).lockScreen, "Tahoe can use an installed provider")
+let noExtension = DesktopSupport(version: 26, includesProvider: false)
+check(noExtension.systemPictures && !noExtension.lockScreen, "a missing provider never exposes lock-screen setup")
 let a = UUID().uuidString, b = UUID().uuidString, c = UUID().uuidString
 let full = UUID().uuidString
 func row(_ id: String, _ index: Int, type: Int = 0) -> [String: Any] {

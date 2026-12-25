@@ -73,7 +73,7 @@ struct WorkshopView: View {
             }.padding(.horizontal, 21).padding(.vertical, 12)
         }
         .onReceive(NotificationCenter.default.publisher(for: .focusWallpaperSearch)) { _ in searchFocused = true }
-        .onChange(of: model.personalQuery) { _, _ in
+        .wallpaperChange(of: model.personalQuery) { _ in
             if !model.filteredItems.contains(where: { $0.id == model.selected?.id }) {
                 model.selected = model.filteredItems.first
             }
@@ -84,11 +84,11 @@ struct WorkshopView: View {
         if model.loading {
             ProgressView("正在读取创意工坊…").frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let problem = model.problem {
-            ContentUnavailableView {
+            WallpaperEmptyState {
                 Label("暂时无法加载", systemImage: "wifi.exclamationmark")
             } description: { Text(problem) } actions: { Button("重试") { model.load() } }
         } else if model.filteredItems.isEmpty {
-            ContentUnavailableView(model.section == .discover ? "没有匹配的壁纸" : "没有可显示的项目",
+            WallpaperEmptyState(model.section == .discover ? "没有匹配的壁纸" : "没有可显示的项目",
                                    systemImage: "rectangle.stack",
                                    description: Text("请调整筛选条件，或查看下一页。"))
         } else {
@@ -158,7 +158,7 @@ struct WorkshopView: View {
             Picker("排序", selection: $model.search.sort) {
                 ForEach(WorkshopSort.allCases) { Text($0.rawValue).tag($0) }
             }.frame(width: 103).disabled(!model.search.query.isEmpty)
-                .onChange(of: model.search.sort) { model.load(page: 1) }
+                .wallpaperChange(of: model.search.sort) { _ in model.load(page: 1) }
             } else {
                 Spacer()
                 Text(model.section.rawValue + " · " + String(model.filteredItems.count) + " 项").foregroundStyle(.secondary)

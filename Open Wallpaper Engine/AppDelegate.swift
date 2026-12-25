@@ -75,8 +75,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
 // MARK: - misc methods
+    private func activateForUserAction() {
+        if #available(macOS 14, *) {
+            NSApp.activate()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+    }
+
     @objc func openSettingsWindow() {
-        NSApp.activate()
+        activateForUserAction()
         if !settingsWindow.isVisible { settingsWindow.center() }
         self.settingsWindow.makeKeyAndOrderFront(nil)
     }
@@ -88,7 +96,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             wallpaperViewModel.selectCurrent()
         }
         self.mainWindowController.window?.makeKeyAndOrderFront(nil)
-        NSApp.activate()
+        activateForUserAction()
     }
     
     @MainActor @objc func toggleFilter() {

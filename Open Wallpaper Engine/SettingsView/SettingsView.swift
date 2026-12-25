@@ -8,7 +8,8 @@ struct SettingsView: View {
         Group {
             switch viewModel.selection {
             case 1: GeneralPage(viewModel: viewModel)
-            case 2: LockScreenPage(player:AppDelegate.shared.wallpaperViewModel,
+            case 2 where AppDelegate.shared.wallpaperViewModel.support.lockScreen:
+                LockScreenPage(player:AppDelegate.shared.wallpaperViewModel,
                                    mirror:AppDelegate.shared.wallpaperViewModel.lockScreen)
             case 3: StoragePage()
             case 4: AboutUsView()
@@ -27,13 +28,17 @@ extension AppDelegate: NSToolbarDelegate {
         (.init("about"), "关于", "info.circle")
     ]
 
-    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { Self.pages.map(\.0) }
+    // Keep tag numbers stable when the lock page isn't available.
+    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+        Self.pages.map(\.0).filter { $0 != Self.pages[2].0 || wallpaperViewModel.support.lockScreen }
+    }
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { toolbarDefaultItemIdentifiers(toolbar) }
     func toolbarSelectableItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { toolbarDefaultItemIdentifiers(toolbar) }
 
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier identifier: NSToolbarItem.Identifier,
                  willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
-        guard let page = Self.pages.first(where: { $0.0 == identifier }) else { return nil }
+        guard toolbarDefaultItemIdentifiers(toolbar).contains(identifier),
+              let page = Self.pages.first(where: { $0.0 == identifier }) else { return nil }
         let item = NSToolbarItem(itemIdentifier: identifier)
         item.label = page.1
         item.image = NSImage(systemSymbolName: page.2, accessibilityDescription: page.1)
@@ -55,6 +60,7 @@ extension AppDelegate: NSToolbarDelegate {
     }
 
     @objc func showLockSettings() {
+        guard wallpaperViewModel.support.lockScreen else { return }
         globalSettingsViewModel.selection = 2
         settingsWindow.toolbar?.selectedItemIdentifier = Self.pages[2].0
         openSettingsWindow()

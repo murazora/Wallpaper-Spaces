@@ -73,7 +73,6 @@ extension AppDelegate {
         viewMenu.submenu = NSMenu(title: String(localized: "View"))
         viewMenu.submenu?.delegate = self
         viewMenu.submenu?.items = [
-            .init(title: "菜单栏选中颜色跟随壁纸", action: #selector(matchMenuBarSelection), keyEquivalent: ""),
             {
                 let item = NSMenuItem(title: String(localized: "Show Filter Results"), action: #selector(self.toggleFilter), keyEquivalent: "s")
                 item.keyEquivalentModifierMask = [.command, .control]
@@ -87,6 +86,11 @@ extension AppDelegate {
             }()
         ]
         
+        if wallpaperViewModel.menuBarSync.available {
+            viewMenu.submenu?.insertItem(withTitle: "菜单栏选中颜色跟随壁纸",
+                                         action: #selector(matchMenuBarSelection), keyEquivalent: "", at: 0)
+        }
+
         // 窗口菜单
         let windowMenu = NSMenuItem()
         windowMenu.submenu = NSMenu(title: String(localized: "Window"))

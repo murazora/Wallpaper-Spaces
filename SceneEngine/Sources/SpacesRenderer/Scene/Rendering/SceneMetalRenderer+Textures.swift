@@ -225,7 +225,8 @@ extension SceneMetalRenderer {
                                                                     width: source.width, height: source.height,
                                                                     mipmapped: false)
         descriptor.usage = [.shaderRead, .shaderWrite]
-        descriptor.storageMode = .shared
+        // Both the decode kernel and all readers run on the GPU.
+        descriptor.storageMode = .private
         guard let texture = device.makeTexture(descriptor: descriptor),
               let input = device.makeBuffer(bytes: source.data, length: source.data.count, options: .storageModeShared),
               let commandBuffer = commandQueue.makeCommandBuffer(),

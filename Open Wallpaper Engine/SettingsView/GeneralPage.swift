@@ -20,7 +20,9 @@ struct GeneralPage: View {
             } header: {
                 Label("应用", systemImage: "macwindow")
             }
-            MenuBarMatchSettings(sync: AppDelegate.shared.wallpaperViewModel.menuBarSync)
+            if AppDelegate.shared.wallpaperViewModel.support.systemPictures {
+                MenuBarMatchSettings(sync: AppDelegate.shared.wallpaperViewModel.menuBarSync)
+            }
             Section {
                 LabeledContent("预览所选本地壁纸", value: "⌘Y")
                 LabeledContent("设置所选桌面轮播", value: "⇧⌘L")

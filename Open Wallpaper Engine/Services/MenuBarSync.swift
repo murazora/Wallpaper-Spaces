@@ -23,13 +23,13 @@ final class MenuBarSync: ObservableObject {
     private var layout = DesktopLayout()
     private let selection: NativeWallpaperSelection
 
-    init(defaults: UserDefaults, index: URL? = NativeWallpaperSelection.systemIndex) {
+    init(defaults: UserDefaults, index: URL?, useSystemPictures: Bool) {
         self.defaults = defaults
         selection = NativeWallpaperSelection(url:index)
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("MenuBarPictures", isDirectory: true)
-        ledger = SpacePictures().flatMap { try? PictureLedger(root: directory, access: $0) }
-        enabled = defaults.bool(forKey: Self.preference)
+        ledger = useSystemPictures ? SpacePictures().flatMap { try? PictureLedger(root: directory, access: $0) } : nil
+        enabled = ledger != nil && defaults.bool(forKey: Self.preference)
         if !available { message = "这台 Mac 无法安全地单独更改各桌面的底图。" }
     }
 

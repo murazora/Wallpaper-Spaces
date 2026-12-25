@@ -126,7 +126,7 @@ private struct WallpaperSampleContent: View {
                 if rendered == nil {
                     ProgressView("正在加载…").padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
                 } else if rendered == false {
-                    ContentUnavailableView("无法预览这张壁纸", systemImage: "exclamationmark.triangle",
+                    WallpaperEmptyState("无法预览这张壁纸", systemImage: "exclamationmark.triangle",
                         description: Text("请检查媒体编码、场景依赖和项目文件。")).background(.regularMaterial)
                 }
             }.clipShape(RoundedRectangle(cornerRadius: 10))

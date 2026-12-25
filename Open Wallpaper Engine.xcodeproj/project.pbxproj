@@ -35,6 +35,7 @@
 		5EAF3F742A87110700F85685 /* StoragePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EAF3F732A87110700F85685 /* StoragePage.swift */; };
 		5EB152A12A82ADEB007EA845 /* Open_Wallpaper_Engine.docc in Sources */ = {isa = PBXBuildFile; fileRef = 5EB152A02A82ADEB007EA845 /* Open_Wallpaper_Engine.docc */; };
 		9DE026000000000000000004 /* WallpaperDrag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE026000000000000000003 /* WallpaperDrag.swift */; };
+		A1EC0000000000000000FA04 /* PlatformViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EC0000000000000000FA03 /* PlatformViews.swift */; };
 		5EB4DB882A98055E000A1FEA /* ExplorerItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB4DB872A980532000A1FEA /* ExplorerItem.swift */; };
 		9DE027000000000000000032 /* WorkshopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE027000000000000000031 /* WorkshopView.swift */; };
 		5EC47E7E2A2DB2E700120CCC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5EC47E7D2A2DB2E700120CCC /* Assets.xcassets */; };
@@ -47,6 +48,7 @@
 		5EDEBA5E2A2E2A7B003470CB /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EDEBA5D2A2E2A7B003470CB /* SettingsView.swift */; };
 		5EDF1E142A93B06B006617EA /* WorkingInProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EDF1E132A93B06B006617EA /* WorkingInProgress.swift */; };
 		9DE026000000000000000002 /* DesktopSpaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE026000000000000000001 /* DesktopSpaces.swift */; };
+		A1EC0000000000000000FA02 /* DesktopSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EC0000000000000000FA01 /* DesktopSupport.swift */; };
 		9DE126000000000000000002 /* DesktopPicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE126000000000000000001 /* DesktopPicture.swift */; };
 		9DE226000000000000000002 /* LibraryPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE226000000000000000001 /* LibraryPlayback.swift */; };
 		9DE226000000000000000072 /* NativeWallpaperSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE226000000000000000071 /* NativeWallpaperSelection.swift */; };
@@ -121,6 +123,7 @@
 		5EAF3F732A87110700F85685 /* StoragePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoragePage.swift; sourceTree = "<group>"; };
 		5EB152A02A82ADEB007EA845 /* Open_Wallpaper_Engine.docc */ = {isa = PBXFileReference; lastKnownFileType = folder.documentationcatalog; path = Open_Wallpaper_Engine.docc; sourceTree = "<group>"; };
 		9DE026000000000000000003 /* WallpaperDrag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperDrag.swift; sourceTree = "<group>"; };
+		A1EC0000000000000000FA03 /* PlatformViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformViews.swift; sourceTree = "<group>"; };
 		5EB4DB872A980532000A1FEA /* ExplorerItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerItem.swift; sourceTree = "<group>"; };
 		9DE027000000000000000031 /* WorkshopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkshopView.swift; sourceTree = "<group>"; };
 		5EC47E762A2DB2E600120CCC /* Open Wallpaper Engine.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Open Wallpaper Engine.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -138,6 +141,7 @@
 		5EDEBA5D2A2E2A7B003470CB /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		5EDF1E132A93B06B006617EA /* WorkingInProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkingInProgress.swift; sourceTree = "<group>"; };
 		9DE026000000000000000001 /* DesktopSpaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopSpaces.swift; sourceTree = "<group>"; };
+		A1EC0000000000000000FA01 /* DesktopSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopSupport.swift; sourceTree = "<group>"; };
 		9DE126000000000000000001 /* DesktopPicture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopPicture.swift; sourceTree = "<group>"; };
 		9DE226000000000000000001 /* LibraryPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPlayback.swift; sourceTree = "<group>"; };
 		9DE226000000000000000071 /* NativeWallpaperSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeWallpaperSelection.swift; sourceTree = "<group>"; };
@@ -217,6 +221,7 @@
 				9DE226000000000000000111 /* ProfileEditor.swift */,
 				5E66A0DC2A8ADF7C00EE79D6 /* ExplorerTopBar.swift */,
 				9DE026000000000000000003 /* WallpaperDrag.swift */,
+				A1EC0000000000000000FA03 /* PlatformViews.swift */,
 				5EB4DB872A980532000A1FEA /* ExplorerItem.swift */,
 				9DE027000000000000000031 /* WorkshopView.swift */,
 				5E32ABFD2A4D595D00A0EEEC /* FilterResults.swift */,
@@ -260,6 +265,7 @@
 			children = (
 				5E7665252A2DC30D00E0E4B4 /* WEProject.swift */,
 				9DE026000000000000000001 /* DesktopSpaces.swift */,
+				A1EC0000000000000000FA01 /* DesktopSupport.swift */,
 				9DE126000000000000000001 /* DesktopPicture.swift */,
 				9DE226000000000000000001 /* LibraryPlayback.swift */,
 				9DE226000000000000000071 /* NativeWallpaperSelection.swift */,
@@ -563,6 +569,7 @@
 				5E98F6C72A81D8B200C12E34 /* MainWindow.swift in Sources */,
 				5E51A43A2AA30D8B00E46E99 /* UnsafeWallpaper.swift in Sources */,
 				9DE026000000000000000002 /* DesktopSpaces.swift in Sources */,
+				A1EC0000000000000000FA02 /* DesktopSupport.swift in Sources */,
 				9DE126000000000000000002 /* DesktopPicture.swift in Sources */,
 				9DE226000000000000000002 /* LibraryPlayback.swift in Sources */,
 				9DE226000000000000000072 /* NativeWallpaperSelection.swift in Sources */,
@@ -584,6 +591,7 @@
 				5EA310FE2A88E135001A65F4 /* WebWallpaperView.swift in Sources */,
 				5EAD1DB82A88DFB80067E1D2 /* VideoWallpaperView.swift in Sources */,
 				9DE026000000000000000004 /* WallpaperDrag.swift in Sources */,
+				A1EC0000000000000000FA04 /* PlatformViews.swift in Sources */,
 				5EB4DB882A98055E000A1FEA /* ExplorerItem.swift in Sources */,
 				9DE027000000000000000032 /* WorkshopView.swift in Sources */,
 				5E66A0ED2A8BABAB00EE79D6 /* DisplaySettings.swift in Sources */,
@@ -690,7 +698,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = NO;
@@ -748,7 +756,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = NO;
@@ -768,7 +776,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"Open Wallpaper Engine/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
@@ -784,8 +792,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 0.9.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 0.10.0;
 				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "local.openwallpaperengine.desktops";
 				PRODUCT_MODULE_NAME = "$(PRODUCT_NAME:c99extidentifier)";
@@ -805,7 +813,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"Open Wallpaper Engine/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
@@ -821,8 +829,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 0.9.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 0.10.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "local.openwallpaperengine.desktops";
 				PRODUCT_MODULE_NAME = "$(PRODUCT_NAME:c99extidentifier)";
 				PRODUCT_NAME = "$(TARGET_NAME)";

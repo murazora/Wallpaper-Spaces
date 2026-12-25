@@ -67,7 +67,9 @@ struct WorkflowTests {
             DesktopSpace(id:id, number:index + 1, displayIDs:["offline-test-display"], isCurrent:index == 0)
         })
         let a = testIDs[0], b = testIDs[1], c = testIDs[2]
-        let player = WallpaperViewModel(discover: { layout })
+        let support = DesktopSupport(version: CommandLine.arguments.contains("--legacy") ? 13 : 26,
+                                     includesProvider: true)
+        let player = WallpaperViewModel(support: support, discover: { layout })
         AppDelegate.shared.wallpaperViewModel = player
         player.start()
         let workshop = WorkshopModel(displayPreview: { _ in })
@@ -76,6 +78,40 @@ struct WorkflowTests {
                   player.assignments.folders.isEmpty && !player.menuBarSync.enabled, "isolated fresh library")
         let first = player.library.first { $0.folder == "Sample-0" }!
         let second = player.library.first { $0.folder == "Sample-1" }!
+        // Exercise the actual pre-Tahoe provider and Transferable decoder.
+        // The display and targets are synthetic. No system window is created.
+        var dropLayout = layout
+        let drag = WallpaperDrag(discover: { dropLayout }, showDropPanels: false)
+        var destinations = [String]()
+        func legacyTicket() async throws -> WallpaperTicket {
+            let provider = drag.legacyProvider(item: first, player: player) { destinations.append($0) }
+            guard !provider.hasItemConformingToTypeIdentifier("public.file-url"),
+                  !provider.hasItemConformingToTypeIdentifier("public.utf8-plain-text") else {
+                throw Failure(description: "legacy provider exposed file or title")
+            }
+            return try await withCheckedThrowingContinuation { continuation in
+                _ = provider.loadTransferable(type: WallpaperTicket.self) { result in
+                    continuation.resume(with: result)
+                }
+            }
+        }
+        let stale = try await legacyTicket()
+        let ticket = try await legacyTicket()
+        try check(stale != ticket && !drag.receive([stale], target: .desktop(b), player: player),
+                  "a second drag revokes the first process-private ticket")
+        try check(drag.receive([ticket], target: .desktop(b), player: player) &&
+                  destinations == [b] && drag.candidate == nil, "legacy drop onto a desktop preview")
+        try check(!drag.receive([ticket], target: .desktop(c), player: player),
+                  "legacy drop tickets cannot be replayed")
+        let direct = try await legacyTicket()
+        drag.finish()
+        try check(drag.receive([direct], target: .display("offline-test-display"), player: player) &&
+                  destinations == [b, a], "legacy display drop accepts delayed transfer after release")
+        let changed = try await legacyTicket()
+        dropLayout = DesktopLayout()
+        try check(!drag.receive([changed], target: .desktop(c), player: player) && destinations == [b, a] &&
+                  player.assignments.folders.isEmpty, "removed desktop never receives a legacy drop")
+        player.notice = nil
         let thumb = first.previewURL!
         let small = await LibraryThumbnails.shared.decode(thumb)
         let cached = await LibraryThumbnails.shared.decode(thumb)
@@ -95,11 +131,11 @@ struct WorkflowTests {
         try await verifyImport(movie:movie,library:library)
         player.apply(first, to: [a,b])
         player.apply(second, to: [b])
-        let ticket = player.intent(for: [b])
+        let intent = player.intent(for: [b])
         player.restore([b])
         player.undoManager.undo()
         try check(player.assignments.folders == [a:first.folder,b:second.folder] &&
-                  !player.isCurrent(ticket), "undo and stale A-B-A requests")
+                  !player.isCurrent(intent), "undo and stale A-B-A requests")
         player.undoManager.redo()
         try check(player.assignments.folders == [a:first.folder], "redo restore")
         player.undoManager.undo()
@@ -163,11 +199,17 @@ struct WorkflowTests {
         try fm.moveItem(at:hidden, to:noMedia)
         let delegate = AppDelegate.shared
         delegate.setMainMenu()
+        let statusImage = StatusArtwork.image()
+        try check(statusImage.isTemplate && statusImage.size == NSSize(width: 18, height: 18)
+                  && statusImage.tiffRepresentation?.isEmpty == false,
+                  "menu icon renders at status-bar size and follows system appearance")
         let dock = delegate.applicationDockMenu(NSApp)!
         try check(dock.item(withTitle:"桌面方案")?.submenu?.items.first?.title == "工作 · 桌面 1、3",
                   "quick switch in Dock menu")
-        try check(dock.items.contains { $0.title == "菜单栏选中颜色跟随壁纸" } &&
-                  dock.items.compactMap(\.submenu).first?.items.contains { $0.title == "下一张" } == true, "Dock menu mirrors user actions")
+        try check(dock.items.contains { $0.title == "菜单栏选中颜色跟随壁纸" } == player.menuBarSync.available &&
+                  dock.items.compactMap(\.submenu).first?.items.contains { $0.title == "下一张" } == true, "Dock menu mirrors available user actions")
+        try check(dock.items.contains { $0.title == "锁屏跟随桌面…" } == support.lockScreen,
+                  "the Dock advertises lock screens only with a supported provider")
         try await checkPresentation(player: player, first: first, layout: layout)
         player.removeProfile(profile.id)
         try check(DesktopProfile.load(from:defaults).isEmpty && player.assignments.folders[c] == nil &&
@@ -273,6 +315,11 @@ extension WorkflowTests {
         delegate.setSettingsWindow()
         let library = delegate.mainWindowController.window!
         let settings = delegate.settingsWindow!
+        let pages = delegate.toolbarDefaultItemIdentifiers(settings.toolbar!).map(\.rawValue)
+        guard pages == (player.support.lockScreen
+            ? ["performance","general","lock","storage","about"]
+            : ["performance","general","storage","about"]) else { throw Failure(description: "settings page availability") }
+        print("ok settings keep storage and about tabs when lock screen is hidden")
         guard library.delegate === delegate.mainWindowController,
               delegate.mainWindowController.windowWillReturnUndoManager(library) === player.undoManager else {
             throw Failure(description:"undo routing")
@@ -302,7 +349,7 @@ extension WorkflowTests {
             try await render(window, "profiles", .init(width:520,height:426))
             window.close()
         }
-        for i in 0...4 {
+        for i in 0...4 where i != 2 || player.support.lockScreen {
             delegate.globalSettingsViewModel.selection = i
             try await render(settings, "settings-\(i)", .init(width:540,height:530))
         }

@@ -6,7 +6,7 @@ downloads, and Wallpaper Engine's assets depot, over Steam's client protocol wit
 (`Vendor/DepotDownloader`, GPL-2.0) built into the same executable. It replaces SteamCMD and the
 Steam Web API key.
 
-It is a .NET 9 console program, published per architecture as one self-contained file
+It is a .NET 10 console program, published per architecture as one self-contained file
 (`osx-arm64`, `osx-x64`).
 
 ## Why the client protocol
@@ -80,7 +80,7 @@ unsubscribes anywhere (the Steam app, the website, the phone): `workshopItemSubs
 ```sh
 dotnet test SteamHelper/Tests
 dotnet publish SteamHelper/OWESteamHelper.csproj -c Release -r osx-arm64 --self-contained \
-  -p:PublishSingleFile=true -p:DebugType=embedded -o build/steam-helper/osx-arm64
+  -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o build/steam-helper/osx-arm64
 ```
 
 Built on Linux (as CI does), the binary is unsigned: sign it before it runs on a Mac

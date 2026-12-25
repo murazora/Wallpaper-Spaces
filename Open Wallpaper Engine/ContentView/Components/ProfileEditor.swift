@@ -34,7 +34,7 @@ struct ProfileEditor: View {
                     TextField("方案名称", text:$name, prompt: Text("例如，日常工作"))
                         .textFieldStyle(.roundedBorder).focused($editing)
                         .onSubmit { if canSave { save() } }
-                        .onChange(of:name) { _, value in
+                        .wallpaperChange(of: name) { value in
                             problem = value.count > 40 ? "名称最多 40 个字。" : nil
                         }
                     Button("保存方案", action:save).disabled(!canSave)
@@ -45,7 +45,7 @@ struct ProfileEditor: View {
             }
             Divider()
             if player.profiles.isEmpty {
-                ContentUnavailableView("还没有方案", systemImage:"rectangle.3.group",
+                WallpaperEmptyState("还没有方案", systemImage:"rectangle.3.group",
                                        description:Text("保存后也能从程序坞或菜单栏一键切换。"))
             } else {
                 ScrollView {

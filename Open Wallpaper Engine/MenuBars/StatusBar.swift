@@ -1,5 +1,42 @@
 import Cocoa
 
+/// A monochrome version of the app mark. AppKit handles light/dark,
+/// highlighting and accessibility contrast without a tinted background.
+enum StatusArtwork {
+    static func image() -> NSImage {
+        let icon = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
+            guard let c = NSGraphicsContext.current?.cgContext else { return false }
+            c.saveGState()
+            defer { c.restoreGState() }
+            c.beginTransparencyLayer(auxiliaryInfo: nil)
+            c.setFillColor(CGColor(gray: 0, alpha: 1))
+            c.setStrokeColor(CGColor(gray: 0, alpha: 1))
+            c.setLineCap(.round)
+            c.setLineWidth(1.45)
+            let moon = CGRect(x: 5.2, y: 2.0, width: 10.8, height: 10.8)
+            c.fillEllipse(in: moon)
+            c.fillEllipse(in: CGRect(x: 1.3, y: 4, width: 2.7, height: 2.7))
+            func wave(_ y: CGFloat) {
+                c.move(to: .init(x: 1, y: y))
+                c.addCurve(to: .init(x: 17, y: y - 0.6), control1: .init(x: 6, y: y - 2.2),
+                           control2: .init(x: 10, y: y + 5.0))
+                c.strokePath()
+            }
+            wave(9.7)
+            wave(12.9)
+            c.addEllipse(in: moon)
+            c.clip()
+            c.setBlendMode(.clear)
+            wave(9.7)
+            c.endTransparencyLayer()
+            return true
+        }
+        icon.isTemplate = true
+        icon.accessibilityDescription = "Wallpaper Spaces"
+        return icon
+    }
+}
+
 extension AppDelegate: NSMenuDelegate {
     @objc func mute() { wallpaperViewModel.playVolume = 0 }
     @objc func unmute() { wallpaperViewModel.playVolume = wallpaperViewModel.lastVolume }
@@ -12,7 +49,7 @@ extension AppDelegate: NSMenuDelegate {
 
     func setStatusMenu() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "play.rectangle.on.rectangle", accessibilityDescription: "多桌面壁纸")
+        statusItem.button?.image = StatusArtwork.image()
         statusItem.button?.toolTip = "Wallpaper Spaces"
         statusItem.menu = NSMenu()
         statusItem.menu?.delegate = self
@@ -88,12 +125,16 @@ extension AppDelegate: NSMenuDelegate {
         let muted = model.playVolume == 0
         menu.addItem(withTitle: paused ? "继续播放" : "暂停播放", action: paused ? #selector(resume) : #selector(pause), keyEquivalent: "p").target = self
         menu.addItem(withTitle: muted ? "取消静音" : "静音", action: muted ? #selector(unmute) : #selector(mute), keyEquivalent: "m").target = self
-        let match = menu.addItem(withTitle: "菜单栏选中颜色跟随壁纸",
-                                 action: #selector(matchMenuBarSelection), keyEquivalent: "")
-        match.target = self
-        match.state = model.menuBarSync.enabled ? .on : .off
-        match.toolTip = "临时用静帧作为系统底图。关闭或退出时还原原图。航拍或系统动态壁纸可能需要重选。"
-        menu.addItem(withTitle: "锁屏跟随桌面…", action: #selector(showLockSettings), keyEquivalent: "").target = self
+        if model.menuBarSync.available {
+            let match = menu.addItem(withTitle: "菜单栏选中颜色跟随壁纸",
+                                     action: #selector(matchMenuBarSelection), keyEquivalent: "")
+            match.target = self
+            match.state = model.menuBarSync.enabled ? .on : .off
+            match.toolTip = "临时用静帧作为系统底图。关闭或退出时还原原图。航拍或系统动态壁纸可能需要重选。"
+        }
+        if model.support.lockScreen {
+            menu.addItem(withTitle: "锁屏跟随桌面…", action: #selector(showLockSettings), keyEquivalent: "").target = self
+        }
         menu.addItem(withTitle: "设置…", action: #selector(openSettingsWindow), keyEquivalent: ",").target = self
         if forDock { return }
         menu.addItem(.separator())

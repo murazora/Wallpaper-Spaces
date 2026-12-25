@@ -136,7 +136,8 @@ enum SceneTextureUpload {
                                                                   height: source.height, mipmapped: levels.count > 1)
         descriptor.mipmapLevelCount = levels.count
         descriptor.usage = [.shaderRead]
-        descriptor.storageMode = .shared
+        // Keep Metal's CPU-writable default for replace(region:). Intel and
+        // AMD GPUs use managed textures and cannot allocate shared ones.
         guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
         for (index, level) in levels.enumerated() {
             level.data.withUnsafeBytes { raw in

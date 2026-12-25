@@ -89,7 +89,7 @@ struct RotationEditor: View {
         .onReceive(player.$library) { items in
             eligible = Set(items.filter { player.canRotate($0) }.map(\.folder))
         }
-        .onChange(of: chosen) { _, _ in problem = nil }
+        .wallpaperChange(of: chosen) { _ in problem = nil }
     }
 
     private func refresh() {
@@ -105,7 +105,7 @@ struct RotationEditor: View {
                     .toggleStyle(.button).labelStyle(.iconOnly).help("只显示本机收藏")
             }
             if matches.isEmpty {
-                ContentUnavailableView("没有匹配的壁纸", systemImage: "photo.on.rectangle.angled",
+                WallpaperEmptyState("没有匹配的壁纸", systemImage: "photo.on.rectangle.angled",
                     description: Text("请检查搜索、收藏或壁纸库筛选。轮播支持本地视频和能够播放的场景。"))
             } else {
                 ScrollView {
@@ -149,7 +149,7 @@ struct RotationEditor: View {
                 Button("清空") { chosen.removeAll() }.buttonStyle(.link).disabled(chosen.isEmpty)
             }.padding(.horizontal, 16)
             if chosen.isEmpty {
-                ContentUnavailableView("还没添加壁纸", systemImage: "rectangle.stack.badge.plus",
+                WallpaperEmptyState("还没添加壁纸", systemImage: "rectangle.stack.badge.plus",
                                        description: Text("从左侧点选要轮播的壁纸。"))
             } else {
                 List {
