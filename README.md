@@ -8,10 +8,10 @@
  　·　<a href="https://github.com/murazora/Wallpaper-Spaces/releases/latest">最新版本</a>
 </p>
 
-https://github.com/user-attachments/assets/3530039a-187c-4461-9781-5d435c19ec20
+https://github.com/user-attachments/assets/69424cb0-25dc-41dd-b2ed-e0eb14758403
 
 <p align="center">
-  宣传片　1 分 12 秒　·　<a href="https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.0/Wallpaper-Spaces-1080p60.mp4">下载 1080p 60 帧</a>　·　<a href="https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.0/Wallpaper-Spaces-4K60.mp4">下载 4K 60 帧</a>
+  宣传片　1 分 12 秒　·　<a href="https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.1/Wallpaper-Spaces-1080p60.mp4">下载 1080p 60 帧</a>　·　<a href="https://github.com/murazora/Wallpaper-Spaces/releases/download/v0.10.1/Wallpaper-Spaces-4K60.mp4">下载 4K 60 帧</a>
 </p>
 
 ## 安装
