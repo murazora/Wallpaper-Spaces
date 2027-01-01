@@ -94,11 +94,15 @@ struct WEWallpaper: Codable, RawRepresentable, Identifiable {
         }
     }
     
-    var wallpaperDirectory: URL
+    let wallpaperDirectory: URL
+    /// Used in every filter, grid identifier and membership check. Avoid
+    /// repeatedly asking Foundation to parse the same URL on each redraw.
+    let folder: String
     var project: WEProject
     
     init(using project: WEProject, where url: URL) {
         self.wallpaperDirectory = url
+        self.folder = url.lastPathComponent
         self.project = project
     }
     
@@ -111,6 +115,7 @@ struct WEWallpaper: Codable, RawRepresentable, Identifiable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.wallpaperDirectory = try container.decode(URL.self, forKey: .wallpaperDirectory)
+        self.folder = wallpaperDirectory.lastPathComponent
         self.project = try container.decode(WEProject.self, forKey: .project)
         // <and so on>
     }
@@ -160,7 +165,6 @@ enum WEInitError: Error {
 }
 
 extension WEWallpaper {
-    var folder: String { wallpaperDirectory.lastPathComponent }
     var title: String { project.title.isEmpty ? folder : project.title }
     var steamID: String? {
         switch project.workshopid {

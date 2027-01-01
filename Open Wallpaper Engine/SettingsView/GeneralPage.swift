@@ -23,9 +23,12 @@ struct GeneralPage: View {
             if AppDelegate.shared.wallpaperViewModel.support.systemPictures {
                 MenuBarMatchSettings(sync: AppDelegate.shared.wallpaperViewModel.menuBarSync)
             }
+            TerminalSettings(player: AppDelegate.shared.wallpaperViewModel)
             Section {
+                LabeledContent("全选当前搜索结果", value: "⌘A")
                 LabeledContent("预览所选本地壁纸", value: "⌘Y")
                 LabeledContent("设置所选桌面轮播", value: "⇧⌘L")
+                LabeledContent("定时切换壁纸或方案", value: "⇧⌘T")
                 LabeledContent("撤销上一次桌面操作", value: "⌘Z")
                 LabeledContent("应用到所选桌面", value: "⌘↩")
             } header: {
@@ -38,6 +41,21 @@ struct GeneralPage: View {
         .onAppear { viewModel.refreshLoginItem() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             viewModel.refreshLoginItem()
+        }
+    }
+}
+
+private struct TerminalSettings: View {
+    @ObservedObject var player: WallpaperViewModel
+    var body: some View {
+        if player.terminalInstalled {
+            Section {
+                Toggle("在桌面列表和右键菜单中显示终端", isOn: $player.terminalEnabled)
+            } header: {
+                Label("Kali Live 终端", systemImage: "terminal")
+            } footer: {
+                Text("仅在手动指定时发送背景。隐藏入口不影响已设置的终端壁纸。")
+            }
         }
     }
 }

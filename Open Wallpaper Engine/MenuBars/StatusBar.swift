@@ -48,6 +48,9 @@ extension AppDelegate: NSMenuDelegate {
     @objc func unmute() { wallpaperViewModel.playVolume = wallpaperViewModel.lastVolume }
     @objc func pause() { wallpaperViewModel.playRate = 0 }
     @objc func resume() { wallpaperViewModel.playRate = wallpaperViewModel.lastRate }
+    @objc func pauseTemporarily(_ sender: NSMenuItem) {
+        if let duration = PauseDuration(rawValue: sender.tag) { wallpaperViewModel.pause(for: duration) }
+    }
 
     @objc func matchMenuBarSelection() {
         wallpaperViewModel.setMenuBarSync(!wallpaperViewModel.menuBarSync.enabled)
@@ -130,6 +133,19 @@ extension AppDelegate: NSMenuDelegate {
         let paused = model.playRate == 0
         let muted = model.playVolume == 0
         menu.addItem(withTitle: paused ? "继续播放" : "暂停播放", action: paused ? #selector(resume) : #selector(pause), keyEquivalent: "p").target = self
+        let label = model.resumeLabel.map { "暂停至 " + $0 } ?? "暂停一段时间"
+        let timer = menu.addItem(withTitle: label, action: nil, keyEquivalent: "")
+        let durations = NSMenu()
+        timer.submenu = durations
+        for duration in PauseDuration.allCases {
+            let item = durations.addItem(withTitle: duration.title, action: #selector(pauseTemporarily(_:)), keyEquivalent: "")
+            item.tag = duration.rawValue
+            item.target = self
+        }
+        if model.resumeAt != nil {
+            durations.addItem(.separator())
+            durations.addItem(withTitle: "保持暂停，不自动恢复", action: #selector(pause), keyEquivalent: "").target = self
+        }
         menu.addItem(withTitle: muted ? "取消静音" : "静音", action: muted ? #selector(unmute) : #selector(mute), keyEquivalent: "m").target = self
         if model.menuBarSync.available {
             let match = menu.addItem(withTitle: "菜单栏选中颜色跟随壁纸",

@@ -34,9 +34,9 @@ files=()
 while IFS= read -r -d '' path; do files+=("$path"); done < <(find "Open Wallpaper Engine" -name '*.swift' ! -name 'main.swift' -type f -print0)
 xcrun swiftc -swift-version 5 -whole-module-optimization -target "$APP_TARGET" \
   "${SCENE_FLAGS[@]}" \
-  "${files[@]}" Tests/WorkflowTests.swift Tests/TestPattern.swift -o "$app/Contents/MacOS/WorkflowTests"
+  "${files[@]}" Tests/WorkflowTests.swift Tests/KaliTerminalTests.swift Tests/ScheduleWorkflows.swift Tests/TestPattern.swift -o "$app/Contents/MacOS/WorkflowTests"
 codesign --force --sign - --options runtime --entitlements script/SteamHelper.entitlements "$app/Contents/Helpers/owe-steam-helper"
 codesign --force --sign - --options runtime --entitlements "$root/offline.plist" "$app"
 open -n -g -W --stdout "$root/out" --stderr "$root/err" "$app" --args --offline "$@"
-tail -64 "$root/out"
+tail -180 "$root/out"
 if ! grep -q '^ALL WORKFLOWS PASSED' "$root/out"; then tail -20 "$root/err"; exit 1; fi

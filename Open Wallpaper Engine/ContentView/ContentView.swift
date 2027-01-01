@@ -19,8 +19,10 @@ struct ContentView: View {
                 if workshop.showing {
                     WorkshopView(model: workshop, player: wallpaperViewModel)
                 } else {
+                    let items = viewModel.filtered(wallpaperViewModel)
+                    let ordered = items.map(\.folder)
                     ExplorerTopBar(viewModel: viewModel, player: wallpaperViewModel)
-                    LibraryNavigation(viewModel: viewModel, player: wallpaperViewModel)
+                    LibraryNavigation(viewModel: viewModel, player: wallpaperViewModel, count: items.count)
                     HStack(spacing: 0) {
                         if viewModel.isFilterReveal {
                             FilterResults(filters: $viewModel.filters, isLibrary: true) {
@@ -28,7 +30,7 @@ struct ContentView: View {
                             }
                             Divider()
                         }
-                        WallpaperExplorer(viewModel: viewModel, player: wallpaperViewModel)
+                        WallpaperExplorer(viewModel: viewModel, player: wallpaperViewModel, items: items, ordered: ordered)
                             .dropDestination(for: URL.self) { urls, _ in
                                 guard !urls.isEmpty, !viewModel.isImporting else { return false }
                                 AppDelegate.shared.importWallpapers(urls)
@@ -40,7 +42,11 @@ struct ContentView: View {
                                 }
                             }
                     }.clipped()
-                    ExplorerBottomBar(viewModel: viewModel, player: wallpaperViewModel)
+                    if viewModel.selection.active {
+                        LibrarySelectionBar(browser: viewModel, player: wallpaperViewModel, ordered: ordered)
+                    } else {
+                        ExplorerBottomBar(viewModel: viewModel, player: wallpaperViewModel)
+                    }
                 }
             }
             .frame(minWidth: 500, maxWidth: .infinity)
@@ -51,6 +57,10 @@ struct ContentView: View {
         }
         .environmentObject(drag)
         .environmentObject(workshop)
+        .wallpaperChange(of: workshop.showing) { showing in
+            viewModel.workshopVisible = showing
+            if showing { viewModel.selection.end() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in workshop.stop() }
         .onAppear {
             guard !launchHandled else { return }
@@ -71,6 +81,9 @@ struct ContentView: View {
         .sheet(item: $viewModel.editing) { wallpaper in
             EditWallpaper(item: wallpaper, player: wallpaperViewModel)
         }
+        .sheet(item: $viewModel.groupEditor) { request in
+            LibraryGroupEditor(request: request, player: wallpaperViewModel, browser: viewModel)
+        }
         .sheet(item: $wallpaperViewModel.rotationEditor) { request in
             RotationEditor(request: request, player: wallpaperViewModel, browser: viewModel)
         }
@@ -88,6 +101,6 @@ struct ContentView: View {
                     wallpaperViewModel.forget(item)
                 } catch { wallpaperViewModel.notice = error.localizedDescription }
             }
-        } message: { item in Text("“\(item.title)”会从收藏和轮播中移除。单独使用它的桌面将恢复系统壁纸。") }
+        } message: { item in Text("“\(item.title)”会从收藏、分组和轮播中移除。直接使用它的定时会被删除，单独使用它的桌面将恢复系统壁纸。") }
     }
 }

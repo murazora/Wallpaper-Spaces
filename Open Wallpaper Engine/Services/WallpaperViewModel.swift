@@ -7,10 +7,18 @@ import Combine
     @Published private(set) var layout = DesktopLayout()
     @Published private(set) var assignments: DesktopAssignments
     @Published private(set) var library: [WEWallpaper] = []
+    @Published private(set) var groups: [LibraryGroup]
+    private(set) var libraryVersion = UUID()
+    private var searchIndex = [String: LibrarySearch.Document]()
     @Published private(set) var failures: Set<String> = []
     @Published private(set) var activity: LibraryActivity
     @Published private(set) var desktopPlayback: [String: DesktopPlayback]
     @Published private(set) var profiles: [DesktopProfile]
+    @Published private(set) var schedules: [DesktopSchedule]
+    @Published private(set) var scheduleIssues: [UUID: String] = [:]
+    @Published private(set) var resumeAt: Date?
+    private var nextScheduleCheck: Date?
+    private var scheduleZone: TimeZone?
     @Published var rotationEditor: RotationEditorRequest?
     @Published var selectedFolder: String?
     let undoManager = UndoManager()
@@ -24,6 +32,10 @@ import Combine
     @Published var pendingWeb: WebRequest?
     @Published var playRate: Float {
         didSet {
+            if resumeAt != nil {
+                resumeAt = nil
+                defaults.removeObject(forKey: "TemporaryPauseUntil")
+            }
             if playRate > 0 { lastRate = playRate; defaults.set(playRate, forKey: "LastVideoRate") }
             defaults.set(playRate, forKey: "VideoRate")
             updatePlayers()
@@ -36,12 +48,19 @@ import Combine
             updatePlayers()
         }
     }
-    var selected: WEWallpaper? { library.first { $0.folder == selectedFolder } }
+    var selected: WEWallpaper? { selectedFolder.flatMap { mediaByFolder[$0] } }
     var lastRate: Float = 1
     var lastVolume: Float = 0.5
     let support: DesktopSupport
     let menuBarSync: MenuBarSync
     let lockScreen: LockScreenMirror
+    let terminal: KaliTerminalTarget
+    private let detectTerminal: () -> Bool
+    @Published private(set) var terminalInstalled: Bool
+    @Published var terminalEnabled: Bool {
+        didSet { defaults.set(terminalEnabled, forKey: "ShowTerminalTarget") }
+    }
+    var showTerminal: Bool { terminalInstalled && terminalEnabled }
     private let defaults: UserDefaults
     private let discover: () -> DesktopLayout
     private var windows: [WindowID: WallpaperWindow] = [:]
@@ -66,8 +85,15 @@ import Combine
     }
 
     init(defaults: UserDefaults = .standard, support: DesktopSupport = .current,
+         terminal: KaliTerminalTarget? = nil,
+         detectTerminal: (() -> Bool)? = nil,
          discover: @escaping () -> DesktopLayout = DesktopDiscovery.read) {
         self.support = support
+        self.terminal = terminal ?? KaliTerminalTarget()
+        let detect = detectTerminal ?? { terminal != nil || KaliTerminalBridge.isInstalled }
+        self.detectTerminal = detect
+        terminalInstalled = support.kaliTerminal && detect()
+        terminalEnabled = defaults.object(forKey: "ShowTerminalTarget") as? Bool ?? true
         self.defaults = defaults
         self.discover = discover
         let production = Bundle.main.bundleIdentifier == "local.openwallpaperengine.desktops"
@@ -79,8 +105,10 @@ import Combine
                                       index: support.lockScreen ? index : nil)
         assignments = DesktopAssignments(defaults: defaults)
         activity = LibraryActivity.load(from: defaults)
+        groups = LibraryGroup.load(from: defaults)
         desktopPlayback = DesktopPlayback.load(from: defaults)
         profiles = DesktopProfile.load(from: defaults)
+        schedules = DesktopSchedule.load(from: defaults)
         undoManager.levelsOfUndo = 30
         undoManager.groupsByEvent = false
         permittedWeb = Set(defaults.stringArray(forKey: "ApprovedWebProjects") ?? [])
@@ -91,6 +119,7 @@ import Combine
         if rememberedRate > 0 { lastRate = min(2, rememberedRate) }
         if rememberedVolume > 0 { lastVolume = min(1, rememberedVolume) }
         if playRate > 0 { lastRate = playRate }
+        if playRate == 0 { resumeAt = defaults.object(forKey: "TemporaryPauseUntil") as? Date }
         if playVolume > 0 { lastVolume = playVolume }
     }
 
@@ -106,6 +135,8 @@ import Combine
         refreshLibrary()
         selectCurrent()
         let workspace = NSWorkspace.shared.notificationCenter
+        NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+            .receive(on: RunLoop.main).sink { [weak self] _ in self?.refreshTerminal() }.store(in: &tokens)
         workspace.publisher(for: NSWorkspace.activeSpaceDidChangeNotification)
             .receive(on: RunLoop.main).sink { [weak self] _ in self?.changed() }.store(in: &tokens)
         let sleepEvents = [
@@ -168,12 +199,15 @@ import Combine
     }
 
     func refreshLibrary() {
+        refreshTerminal()
         let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         do {
             let urls = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isDirectoryKey],
                                                                      options: [.skipsHiddenFiles])
             library = urls.compactMap(WEWallpaper.read).sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
             mediaByFolder = Dictionary(library.map { ($0.folder, $0) }, uniquingKeysWith: { first, _ in first })
+            searchIndex = mediaByFolder.mapValues(LibrarySearch.Document.init)
+            libraryVersion = UUID()
             installedWorkshopItems = Dictionary(library.compactMap { item in
                 guard let id = item.steamID, item.media != nil else { return nil }
                 return (id, item)
@@ -189,6 +223,26 @@ import Combine
 
     func wallpaper(for space: DesktopSpace) -> WEWallpaper? {
         assignments.folders[space.id].flatMap { mediaByFolder[$0] }
+    }
+
+    private func refreshTerminal() {
+        let installed = support.kaliTerminal && detectTerminal()
+        if installed != terminalInstalled { terminalInstalled = installed }
+    }
+
+    /// A terminal request must come from an installed item, never an
+    /// untrusted proxy, a pending download or the desktop selection.
+    @discardableResult
+    func sendToTerminal(_ item: WEWallpaper) -> Bool {
+        guard showTerminal else { return false }
+        guard let local = mediaByFolder[item.folder], local.id == item.id,
+              local.project.file == item.project.file, local.project.type == item.project.type,
+              local.project.preview == item.project.preview else {
+            notice = item.project.file.isEmpty ? "请先将这张壁纸下载到壁纸库。" : "壁纸已更改，请刷新壁纸库。"
+            return false
+        }
+        terminal.send(local)
+        return true
     }
 
     func label(for space: DesktopSpace) -> String {
@@ -252,6 +306,12 @@ import Combine
         undoManager.removeAllActions()
         activity.forget(wallpaper.folder)
         activity.save(to: defaults)
+        for entry in schedules where entry.action == .wallpaper(wallpaper.folder) {
+            removeSchedule(entry.id)
+        }
+        var updated = groups
+        for index in updated.indices { updated[index].folders.remove(wallpaper.folder) }
+        if updated != groups { groups = updated; LibraryGroup.save(updated, to: defaults) }
         assignments.forget(wallpaper.folder)
         assignments.save(defaults)
         permittedWeb.remove(wallpaper.folder)
@@ -266,6 +326,10 @@ import Combine
             let followCurrent = targets == layout.current
             layout = next
             targets = followCurrent ? next.current : targets.intersection(next.ids)
+        }
+        if !isAsleep {
+            if let resumeAt, resumeAt <= now { playRate = lastRate }
+            if playRate > 0 { runSchedules(at: now) }
         }
         if !isAsleep, playRate > 0, !assignments.rotations.isEmpty {
             let foreground = otherAppIsActive
@@ -394,6 +458,51 @@ extension WallpaperViewModel {
         activity.save(to: defaults)
     }
 
+    func setFavorite(_ on: Bool, for folders: Set<String>) {
+        let valid = folders.filter { mediaByFolder[$0] != nil }
+        guard !valid.isEmpty else { return }
+        var updated = activity
+        updated.setFavorite(on, for: valid)
+        if updated != activity {
+            activity = updated
+            activity.save(to: defaults)
+        }
+    }
+
+    func matches(_ folder: String, search: LibrarySearch, used: Set<String>) -> Bool {
+        guard !search.empty else { return true }
+        guard let document = searchIndex[folder] else { return false }
+        return search.matches(document, favorite: activity.favorites.contains(folder), playing: used.contains(folder))
+    }
+
+    func saveGroup(id: UUID? = nil, name raw: String, including folders: Set<String> = []) -> String? {
+        let name = DesktopProfile.cleaned(raw)
+        guard !name.isEmpty, name.count <= 40 else { return "请使用 1 至 40 个字的分组名称。" }
+        guard !groups.contains(where: { $0.id != id && $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame })
+        else { return "已有同名分组，请换一个名称。" }
+        if let id {
+            guard let index = groups.firstIndex(where: { $0.id == id }) else { return "这个分组已被删除。" }
+            groups[index].name = name
+        } else {
+            let local = folders.filter { mediaByFolder[$0] != nil }
+            groups.append(LibraryGroup(id: UUID(), name: name, folders: local))
+        }
+        LibraryGroup.save(groups, to: defaults)
+        return nil
+    }
+
+    func setMembership(_ on: Bool, group: UUID, folders: Set<String>) {
+        guard let index = groups.firstIndex(where: { $0.id == group }) else { return }
+        let local = folders.filter { mediaByFolder[$0] != nil }
+        if on { groups[index].folders.formUnion(local) } else { groups[index].folders.subtract(local) }
+        LibraryGroup.save(groups, to: defaults)
+    }
+
+    func removeGroup(_ id: UUID) {
+        groups.removeAll { $0.id == id }
+        LibraryGroup.save(groups, to: defaults)
+    }
+
     func clearRecents() {
         activity.clearRecents()
         activity.save(to: defaults)
@@ -483,7 +592,7 @@ extension WallpaperViewModel {
 // MARK: - Rotations
 
 extension WallpaperViewModel {
-    @MainActor func editRotation(_ ids: Set<String>) {
+    @MainActor func editRotation(_ ids: Set<String>, choosing folders: [String]? = nil) {
         synchronize()
         guard !ids.isEmpty, ids.isSubset(of: layout.ids) else {
             notice = "请先勾选要设置轮播的桌面。"
@@ -495,11 +604,21 @@ extension WallpaperViewModel {
             $0.folders == first?.folders && $0.seconds == first?.seconds && $0.shuffled == first?.shuffled
         }
         let existing = common ? first : nil
+        if let folders {
+            guard Set(folders).count >= 2 else { notice = "请选择至少两张壁纸。"; return }
+            guard folders.allSatisfy({ folder in
+                guard let item = mediaByFolder[folder] else { return false }
+                return canRotate(item)
+            }) else {
+                notice = "轮播需要可播放的视频或场景。请取消选择网页、缺失的文件或尚未准备好的场景。"
+                return
+            }
+        }
         let suggested = selected.flatMap { canRotate($0) ? [$0.folder] : nil } ?? []
-        rotationEditor = RotationEditorRequest(targets: ids, initial: existing?.folders ?? suggested,
+        rotationEditor = RotationEditorRequest(targets: ids, initial: folders ?? existing?.folders ?? suggested,
                                                seconds: existing?.seconds ?? 900,
                                                shuffled: existing?.shuffled ?? false,
-                                               replacing: !common && !lists.isEmpty)
+                                               replacing: (folders != nil || !common) && !lists.isEmpty)
     }
 
     func canRotate(_ item: WEWallpaper) -> Bool {
@@ -609,6 +728,9 @@ extension WallpaperViewModel {
     func removeProfile(_ id: UUID) {
         profiles.removeAll { $0.id == id }
         DesktopProfile.save(profiles, to:defaults)
+        for entry in schedules where entry.action == .profile(id) {
+            removeSchedule(entry.id)
+        }
     }
 
     func applyProfile(_ id: UUID) -> String? {
@@ -619,5 +741,130 @@ extension WallpaperViewModel {
         updated.restore(profile.selection, now:Date())
         commit(updated, on:profile.targets, named:"切换桌面方案", playbackChanges:profile.playback)
         return nil
+    }
+}
+
+// MARK: - Timed playback and desktop changes
+
+extension WallpaperViewModel {
+    func pause(for duration: PauseDuration, now: Date = Date()) {
+        playRate = 0
+        let deadline = duration.until(now)
+        resumeAt = deadline
+        defaults.set(deadline, forKey: "TemporaryPauseUntil")
+    }
+
+    var resumeLabel: String? {
+        resumeAt.map { $0.formatted(date: .omitted, time: .shortened) }
+    }
+
+    func nextScheduleLabel(at now: Date = Date()) -> String? {
+        if playRate == 0 && schedules.contains(where: \.enabled) {
+            return resumeLabel.map { "暂停至 " + $0 } ?? "已暂停"
+        }
+        let calendar = Calendar.current
+        guard let date = schedules.compactMap({ $0.next(after: now, calendar: calendar) }).min() else { return nil }
+        let weekday = DesktopSchedule.dayNames[calendar.component(.weekday, from: date)]
+        let day = calendar.isDate(date, inSameDayAs: now) ? "今天" : "周" + weekday
+        return "下次切换 · " + day + " " + date.formatted(date: .omitted, time: .shortened)
+    }
+
+    func scheduleTitle(_ action: DesktopSchedule.Action) -> String {
+        switch action {
+        case .system: return "恢复系统壁纸"
+        case .profile(let id): return profiles.first { $0.id == id }.map { "方案 · " + $0.name } ?? "方案已删除"
+        case .wallpaper(let folder): return mediaByFolder[folder]?.title ?? "壁纸已移除"
+        }
+    }
+
+    /// Use exactly the same file and web-approval checks as manual profiles.
+    /// Direct wallpaper switches leave each desktop's playback options intact.
+    private func configuration(for entry: DesktopSchedule) -> DesktopProfile? {
+        let folder: String?
+        switch entry.action {
+        case .profile(let id):
+            return profiles.first { $0.id == id && $0.targets == entry.targets }
+        case .system: folder = nil
+        case .wallpaper(let value): folder = value
+        }
+        return DesktopProfile(id: entry.id, name: "定时切换",
+            selection: Dictionary(uniqueKeysWithValues: entry.targets.map { ($0, DesktopSelection(folder: folder, rotation: nil)) }),
+            playback: Dictionary(uniqueKeysWithValues: entry.targets.map { ($0, playback(for: $0)) }))
+    }
+
+    @discardableResult
+    func saveSchedule(_ value: DesktopSchedule, now: Date = Date()) -> String? {
+        var entry = value
+        entry.handledThrough = now
+        guard entry.valid else { return "请选择时间、重复日期和目标桌面。" }
+        if entry.enabled {
+            guard let config = configuration(for: entry) else { return "请重新选择桌面方案。" }
+            if let issue = problem(in: config) { return issue }
+            if let overlap = schedules.first(where: entry.conflicts) {
+                return "和「\(scheduleTitle(overlap.action))」的桌面及时间重复。请调整时间或星期。"
+            }
+        }
+        var entries = schedules.filter { $0.id != entry.id }
+        entries.append(entry)
+        schedules = entries.sorted { $0.minute < $1.minute }
+        DesktopSchedule.save(schedules, to: defaults)
+        scheduleIssues[entry.id] = nil
+        nextScheduleCheck = nil
+        return nil
+    }
+
+    func removeSchedule(_ id: UUID) {
+        schedules.removeAll { $0.id == id }
+        DesktopSchedule.save(schedules, to: defaults)
+        scheduleIssues[id] = nil
+        nextScheduleCheck = nil
+    }
+
+    private func runSchedules(at now: Date) {
+        guard !schedules.isEmpty else { return }
+        let zone = TimeZone.current
+        if scheduleZone == zone, let nextScheduleCheck, now < nextScheduleCheck { return }
+        scheduleZone = zone
+        let calendar = Calendar.current
+        let due = DesktopSchedule.due(schedules, at: now, calendar: calendar)
+        defer {
+            nextScheduleCheck = schedules.compactMap { $0.next(after: now, calendar: calendar) }.min() ?? .distantFuture
+        }
+        guard !due.isEmpty else { return }
+        var issues = scheduleIssues
+        var selections = [String: DesktopSelection]()
+        var playback = [String: DesktopPlayback]()
+        for (entry, targets) in due {
+            issues[entry.id] = nil
+            guard !targets.isEmpty else { continue }
+            guard let profile = configuration(for: entry) else {
+                issues[entry.id] = "请重新选择桌面方案。"
+                continue
+            }
+            if let issue = problem(in: profile) {
+                issues[entry.id] = issue
+                continue
+            }
+            for id in targets {
+                selections[id] = profile.selection[id]
+                playback[id] = profile.playback[id]
+                // A queued Workshop download must never overwrite a later switch.
+                revisions[id, default: 0] &+= 1
+                previousFailures[id] = nil
+            }
+        }
+        if !selections.isEmpty {
+            var updated = assignments
+            updated.restore(selections, now: now)
+            commit(updated, on: Set(selections.keys), named: "定时切换", automatic: true, playbackChanges: playback)
+        }
+        let handled = Set(due.map { $0.entry.id })
+        var entries = schedules
+        for index in entries.indices where handled.contains(entries[index].id) {
+            entries[index].handledThrough = now
+        }
+        schedules = entries
+        DesktopSchedule.save(entries, to: defaults)
+        if issues != scheduleIssues { scheduleIssues = issues }
     }
 }

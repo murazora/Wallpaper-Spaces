@@ -102,10 +102,22 @@ struct WallpaperTicket: Codable, Transferable, Equatable {
         }
     }
 
-    func receive(_ tickets: [WallpaperTicket], target: WallpaperDropTarget, player: WallpaperViewModel) -> Bool {
-        guard let pending, tickets == [pending.ticket] else { return false }
+    private func consume(_ tickets: [WallpaperTicket]) -> (item: WEWallpaper, acquire: ((String) -> Void)?)? {
+        guard let pending, tickets == [pending.ticket] else { return nil }
         self.pending = nil
         finish()
+        return (pending.item, pending.acquire)
+    }
+
+    func receiveForTerminal(_ tickets: [WallpaperTicket], player: WallpaperViewModel) -> Bool {
+        guard let source = consume(tickets) else { return false }
+        // A Workshop drag may carry a desktop download callback. Never call
+        // it here, even if the original Space changed during the gesture.
+        return player.sendToTerminal(source.item)
+    }
+
+    func receive(_ tickets: [WallpaperTicket], target: WallpaperDropTarget, player: WallpaperViewModel) -> Bool {
+        guard let pending = consume(tickets) else { return false }
         guard let space = target.resolve(in: discover()) else {
             player.notice = "桌面已变化，请重新拖放。"
             return false
@@ -214,12 +226,15 @@ struct WallpaperDragPreview: View {
 struct WallpaperDragSource: ViewModifier {
     let item: WEWallpaper
     @ObservedObject var player: WallpaperViewModel
+    var enabled = true
     @EnvironmentObject private var drag: WallpaperDrag
     var acquire: ((String) -> Void)? = nil
     @State private var ticket = WallpaperTicket(id: UUID())
 
     func body(content: Content) -> some View {
-        if #available(macOS 26, *) {
+        if !enabled {
+            content
+        } else if #available(macOS 26, *) {
             content
                 .draggable(ticket) { WallpaperDragPreview(item: item) }
                 .dragConfiguration(.init(operationsOutsideApp: .init(allowCopy: false)))

@@ -217,6 +217,9 @@ private struct WorkshopCard: View {
             if item.supported {
                 Button(local == nil ? "下载到壁纸库" : "在壁纸库中显示") { model.acquire(item, player: player) }
             }
+            if player.showTerminal, let local {
+                KaliTerminalAction(item: local, player: player)
+            }
             Link("查看 Steam 创意工坊页面", destination: item.url)
         }
         .task(id: item.previewName) {

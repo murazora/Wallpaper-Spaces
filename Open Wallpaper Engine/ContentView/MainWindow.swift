@@ -2,6 +2,20 @@ import Cocoa
 import SwiftUI
 
 final class MainWindowController: NSWindowController, NSWindowDelegate {
+    // An active field editor handles Select All before it reaches this
+    // controller. Never replace the selection in a sheet or the Workshop.
+    override func selectAll(_ sender: Any?) {
+        let browser = AppDelegate.shared.contentViewModel
+        guard !browser.workshopVisible, window?.attachedSheet == nil,
+              !(window?.firstResponder is NSText) else { return }
+        let visible = browser.filtered(AppDelegate.shared.wallpaperViewModel)
+        if !visible.isEmpty { browser.selection.selectAll(visible.map(\.folder)) }
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        AppDelegate.shared.contentViewModel.selection.end()
+    }
+
     func windowWillReturnUndoManager(_ window: NSWindow) -> UndoManager? {
         AppDelegate.shared.wallpaperViewModel.undoManager
     }

@@ -11,7 +11,7 @@ They have admin access to the repo and provide support reviewing issues and pull
 
 Contributors  (sorted alphabetically)
 -------------------------------------
-[Full List of Contributors](https://github.com/Microsoft/Recommenders/graphs/contributors)
+[Full List of Contributors](https://github.com/haren724/wallpaper-player-mac/graphs/contributors)
 
 To contributors: please add your name to the list when you submit a patch to the project.
 

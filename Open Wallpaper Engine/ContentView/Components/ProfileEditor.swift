@@ -83,8 +83,9 @@ struct ProfileEditor: View {
             get:{ deletion != nil }, set:{ if !$0 { deletion = nil } }), presenting:deletion) { item in
             Button("删除", role:.destructive) { player.removeProfile(item.id) }
             Button("取消", role:.cancel) {}
-        } message: { _ in
-            Text("已下载的文件和正在使用的桌面都会保留。")
+        } message: { item in
+            let count = player.schedules.filter { $0.action == .profile(item.id) }.count
+            Text((count == 0 ? "" : "同时移除使用这个方案的 \(count) 条定时规则。") + "已下载的文件和正在使用的桌面都会保留。")
         }
     }
 

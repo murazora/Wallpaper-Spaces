@@ -14,11 +14,20 @@ fi
 SRC="Open Wallpaper Engine"
 mkdir -p .build "$(dirname "$BUNDLE")"
 case "$MODE" in
+    --benchmark)
+        xcrun swiftc -swift-version 5 -target "$APP_TARGET" -O -whole-module-optimization \
+          "$SRC/Services/DesktopSpaces.swift" "$SRC/Services/WEProject.swift" "$SRC/Services/LibraryPlayback.swift" \
+          "$SRC/Services/DesktopProfiles.swift" "$SRC/Services/PlaybackPolicy.swift" "$SRC/Services/LibrarySearch.swift" \
+          Tests/LibraryBenchmark.swift -o ".build/LibraryBenchmark-$WALLPAPER_ARCH"
+        ".build/LibraryBenchmark-$WALLPAPER_ARCH"
+        exit 0 ;;
     --test)
         xcrun swiftc -swift-version 5 -target "$APP_TARGET" "$SRC/Services/DesktopSupport.swift" "$SRC/Services/DesktopSpaces.swift" "$SRC/Services/DesktopPicture.swift" "$SRC/Services/PosterImage.swift" "$SRC/Services/WEProject.swift" \
           "$SRC/Services/LibraryPlayback.swift" "$SRC/Services/DesktopProfiles.swift" "$SRC/Services/NativeWallpaperSelection.swift" "$SRC/Services/LockScreenStore.swift" "$SRC/Services/LockScreenMirror.swift" "$SRC/Services/PlaybackPolicy.swift" "$SRC/Services/WorkshopItem.swift" \
           "$SRC/Services/LibraryStorage.swift" "$SRC/Services/WorkshopTransfers.swift" \
-          "$SRC/ContentView/ViewModels/FilterResultsViewModel.swift" Tests/main.swift Tests/PlaybackTests.swift -o ".build/DesktopTests-$WALLPAPER_ARCH"
+          "$SRC/Services/LibrarySearch.swift" "$SRC/Services/DesktopSchedule.swift" \
+          "$SRC/ContentView/ViewModels/FilterResultsViewModel.swift" Tests/main.swift Tests/PlaybackTests.swift \
+          Tests/ScheduleAndLibraryTests.swift -o ".build/DesktopTests-$WALLPAPER_ARCH"
         ".build/DesktopTests-$WALLPAPER_ARCH"
         exit 0 ;;
     --build) ;;
@@ -29,7 +38,7 @@ case "$MODE" in
                 kill -TERM "$pid"
             fi
         done ;;
-    *) echo "usage: $0 [run|--build|--test|--verify|--debug|--logs|--telemetry]" >&2; exit 2 ;;
+    *) echo "usage: $0 [run|--build|--test|--benchmark|--verify|--debug|--logs|--telemetry]" >&2; exit 2 ;;
 esac
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT

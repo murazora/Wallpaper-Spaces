@@ -329,4 +329,6 @@ do {
 try runPlaybackTests(layout: layout, defaults: defaults, temp: temp)
 try runTransferTests(temp: temp)
 try runNativeTests(temp:temp,layout:layout)
+runScheduleTests(defaults: defaults)
+runOrganizationTests(defaults: defaults, temp: temp)
 print("\(checks) checks passed")

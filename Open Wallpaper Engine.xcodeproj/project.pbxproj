@@ -19,8 +19,11 @@
 		5E66A0E82A8BA95600EE79D6 /* WallpaperPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E66A0E72A8BA95600EE79D6 /* WallpaperPreview.swift */; };
 		9DE226000000000000000102 /* RotationEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE226000000000000000101 /* RotationEditor.swift */; };
 		9DE226000000000000000112 /* ProfileEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE226000000000000000111 /* ProfileEditor.swift */; };
+		C011AA00000000000000001E /* LibrarySelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C011AA00000000000000001F /* LibrarySelection.swift */; };
+		C011AA00000000000000000A /* ScheduleEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C011AA00000000000000000B /* ScheduleEditor.swift */; };
 		5E66A0EA2A8BAA5400EE79D6 /* ExplorerGlobalMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E66A0E92A8BAA5400EE79D6 /* ExplorerGlobalMenu.swift */; };
 		5E66A0ED2A8BABAB00EE79D6 /* DisplaySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E66A0EC2A8BABAB00EE79D6 /* DisplaySettings.swift */; };
+		C029BAA100000000000000C2 /* KaliTerminalRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C029BAA100000000000000C1 /* KaliTerminalRow.swift */; };
 		5E66A0EF2A8BADC900EE79D6 /* ExplorerBottomBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E66A0EE2A8BADC900EE79D6 /* ExplorerBottomBar.swift */; };
 		5E7665262A2DC30E00E0E4B4 /* WEProject.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7665252A2DC30D00E0E4B4 /* WEProject.swift */; };
 		5E76652A2A2E231400E0E4B4 /* AboutUsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7665292A2E231400E0E4B4 /* AboutUsView.swift */; };
@@ -54,6 +57,10 @@
 		9DE226000000000000000072 /* NativeWallpaperSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE226000000000000000071 /* NativeWallpaperSelection.swift */; };
 		9DE226000000000000000062 /* LockScreenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE226000000000000000061 /* LockScreenStore.swift */; };
 		9DE226000000000000000052 /* LockScreenMirror.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE226000000000000000051 /* LockScreenMirror.swift */; };
+		C029BAA100000000000000B2 /* KaliTerminalTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C029BAA100000000000000B1 /* KaliTerminalTarget.swift */; };
+		C011AA000000000000000014 /* LibrarySearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = C011AA000000000000000015 /* LibrarySearch.swift */; };
+		C011AA000000000000000000 /* DesktopSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = C011AA000000000000000001 /* DesktopSchedule.swift */; };
+		C029BAA100000000000000A2 /* KaliTerminalBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C029BAA100000000000000A1 /* KaliTerminalBridge.swift */; };
 		9DE226000000000000000042 /* DesktopProfiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE226000000000000000041 /* DesktopProfiles.swift */; };
 		9DE226000000000000000012 /* PlaybackPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE226000000000000000011 /* PlaybackPolicy.swift */; };
 		9DE226000000000000000022 /* LibraryStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE226000000000000000021 /* LibraryStorage.swift */; };
@@ -107,8 +114,11 @@
 		5E66A0E72A8BA95600EE79D6 /* WallpaperPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperPreview.swift; sourceTree = "<group>"; };
 		9DE226000000000000000101 /* RotationEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RotationEditor.swift; sourceTree = "<group>"; };
 		9DE226000000000000000111 /* ProfileEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileEditor.swift; sourceTree = "<group>"; };
+		C011AA00000000000000001F /* LibrarySelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySelection.swift; sourceTree = "<group>"; };
+		C011AA00000000000000000B /* ScheduleEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEditor.swift; sourceTree = "<group>"; };
 		5E66A0E92A8BAA5400EE79D6 /* ExplorerGlobalMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerGlobalMenu.swift; sourceTree = "<group>"; };
 		5E66A0EC2A8BABAB00EE79D6 /* DisplaySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplaySettings.swift; sourceTree = "<group>"; };
+		C029BAA100000000000000C1 /* KaliTerminalRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KaliTerminalRow.swift; sourceTree = "<group>"; };
 		5E66A0EE2A8BADC900EE79D6 /* ExplorerBottomBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExplorerBottomBar.swift; sourceTree = "<group>"; };
 		5E7665252A2DC30D00E0E4B4 /* WEProject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WEProject.swift; sourceTree = "<group>"; };
 		5E7665292A2E231400E0E4B4 /* AboutUsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutUsView.swift; sourceTree = "<group>"; };
@@ -147,6 +157,10 @@
 		9DE226000000000000000071 /* NativeWallpaperSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeWallpaperSelection.swift; sourceTree = "<group>"; };
 		9DE226000000000000000061 /* LockScreenStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenStore.swift; sourceTree = "<group>"; };
 		9DE226000000000000000051 /* LockScreenMirror.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenMirror.swift; sourceTree = "<group>"; };
+		C029BAA100000000000000B1 /* KaliTerminalTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KaliTerminalTarget.swift; sourceTree = "<group>"; };
+		C011AA000000000000000015 /* LibrarySearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySearch.swift; sourceTree = "<group>"; };
+		C011AA000000000000000001 /* DesktopSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopSchedule.swift; sourceTree = "<group>"; };
+		C029BAA100000000000000A1 /* KaliTerminalBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KaliTerminalBridge.swift; sourceTree = "<group>"; };
 		9DE226000000000000000041 /* DesktopProfiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopProfiles.swift; sourceTree = "<group>"; };
 		9DE226000000000000000011 /* PlaybackPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackPolicy.swift; sourceTree = "<group>"; };
 		9DE226000000000000000021 /* LibraryStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStorage.swift; sourceTree = "<group>"; };
@@ -205,6 +219,7 @@
 			isa = PBXGroup;
 			children = (
 				5E66A0EC2A8BABAB00EE79D6 /* DisplaySettings.swift */,
+				C029BAA100000000000000C1 /* KaliTerminalRow.swift */,
 				5E51A4392AA30D8B00E46E99 /* UnsafeWallpaper.swift */,
 			);
 			path = Alerts;
@@ -219,6 +234,8 @@
 				5E66A0E72A8BA95600EE79D6 /* WallpaperPreview.swift */,
 				9DE226000000000000000101 /* RotationEditor.swift */,
 				9DE226000000000000000111 /* ProfileEditor.swift */,
+				C011AA00000000000000001F /* LibrarySelection.swift */,
+				C011AA00000000000000000B /* ScheduleEditor.swift */,
 				5E66A0DC2A8ADF7C00EE79D6 /* ExplorerTopBar.swift */,
 				9DE026000000000000000003 /* WallpaperDrag.swift */,
 				A1EC0000000000000000FA03 /* PlatformViews.swift */,
@@ -271,6 +288,10 @@
 				9DE226000000000000000071 /* NativeWallpaperSelection.swift */,
 				9DE226000000000000000061 /* LockScreenStore.swift */,
 				9DE226000000000000000051 /* LockScreenMirror.swift */,
+				C029BAA100000000000000B1 /* KaliTerminalTarget.swift */,
+				C011AA000000000000000015 /* LibrarySearch.swift */,
+				C011AA000000000000000001 /* DesktopSchedule.swift */,
+				C029BAA100000000000000A1 /* KaliTerminalBridge.swift */,
 				9DE226000000000000000041 /* DesktopProfiles.swift */,
 				9DE226000000000000000011 /* PlaybackPolicy.swift */,
 				9DE226000000000000000021 /* LibraryStorage.swift */,
@@ -563,6 +584,8 @@
 				5E66A0E82A8BA95600EE79D6 /* WallpaperPreview.swift in Sources */,
 				9DE226000000000000000102 /* RotationEditor.swift in Sources */,
 				9DE226000000000000000112 /* ProfileEditor.swift in Sources */,
+				C011AA00000000000000001E /* LibrarySelection.swift in Sources */,
+				C011AA00000000000000000A /* ScheduleEditor.swift in Sources */,
 				5EFC591D2A81ACBC005F97E2 /* StatusBar.swift in Sources */,
 				5EFC591F2A81ACC3005F97E2 /* MainMenu.swift in Sources */,
 				5EC47EAC2A2DB3E500120CCC /* WallpaperView.swift in Sources */,
@@ -575,6 +598,10 @@
 				9DE226000000000000000072 /* NativeWallpaperSelection.swift in Sources */,
 				9DE226000000000000000062 /* LockScreenStore.swift in Sources */,
 				9DE226000000000000000052 /* LockScreenMirror.swift in Sources */,
+				C029BAA100000000000000B2 /* KaliTerminalTarget.swift in Sources */,
+				C011AA000000000000000014 /* LibrarySearch.swift in Sources */,
+				C011AA000000000000000000 /* DesktopSchedule.swift in Sources */,
+				C029BAA100000000000000A2 /* KaliTerminalBridge.swift in Sources */,
 				9DE226000000000000000042 /* DesktopProfiles.swift in Sources */,
 				9DE226000000000000000012 /* PlaybackPolicy.swift in Sources */,
 				9DE226000000000000000022 /* LibraryStorage.swift in Sources */,
@@ -595,6 +622,7 @@
 				5EB4DB882A98055E000A1FEA /* ExplorerItem.swift in Sources */,
 				9DE027000000000000000032 /* WorkshopView.swift in Sources */,
 				5E66A0ED2A8BABAB00EE79D6 /* DisplaySettings.swift in Sources */,
+				C029BAA100000000000000C2 /* KaliTerminalRow.swift in Sources */,
 				5E66A0E42A8BA27600EE79D6 /* FilterResultsViewModel.swift in Sources */,
 				5EC47EAA2A2DB32900120CCC /* ContentView.swift in Sources */,
 				5EA310FC2A88E116001A65F4 /* SceneWallpaperView.swift in Sources */,
@@ -776,7 +804,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 13;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"Open Wallpaper Engine/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
@@ -793,7 +821,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 0.10.1;
+				MARKETING_VERSION = 0.11.0;
 				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "local.openwallpaperengine.desktops";
 				PRODUCT_MODULE_NAME = "$(PRODUCT_NAME:c99extidentifier)";
@@ -813,7 +841,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 13;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"Open Wallpaper Engine/Preview Content\"";
 				DEVELOPMENT_TEAM = "";
@@ -830,7 +858,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 0.10.1;
+				MARKETING_VERSION = 0.11.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "local.openwallpaperengine.desktops";
 				PRODUCT_MODULE_NAME = "$(PRODUCT_NAME:c99extidentifier)";
 				PRODUCT_NAME = "$(TARGET_NAME)";

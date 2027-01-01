@@ -21,13 +21,53 @@ final class ContentViewModel: ObservableObject {
     @Published var editing: WEWallpaper?
 
     @Published var section: LibrarySection = .all
+    @Published var groupID: UUID?
+    @Published var groupEditor: GroupEditorRequest?
+    @Published var selection = LibrarySelection()
+    var workshopVisible = false
+
+    @MainActor func selectedFolders(_ player: WallpaperViewModel) -> [String]? {
+        guard selection.active else { return nil }
+        return filtered(player).compactMap { selection.folders.contains($0.folder) ? $0.folder : nil }
+    }
+
+    // Play rate, volume, desktop checkboxes and selection changes can all
+    // redraw the grid without changing the result of a search.
+    private struct ResultKey: Equatable {
+        let version: UUID
+        let filters: WallpaperFilters
+        let query: String
+        let section: LibrarySection
+        let group: LibraryGroup?
+        let reverse: Bool
+        let activity: LibraryActivity
+        let used: Set<String>
+    }
+    private var cached: (ResultKey, [WEWallpaper])?
+
     @MainActor func filtered(_ player: WallpaperViewModel) -> [WEWallpaper] {
-        section.items(player.library, activity: player.activity, playing: player.usedFolders,
-                      reverse: sortingSequence == .decreased)
-            .filter { $0.matches(search: query) && filters.accepts($0) }
+        let used = player.usedFolders
+        let group = groupID.flatMap { id in player.groups.first { $0.id == id } }
+        let reverse = sortingSequence == .decreased
+        let key = ResultKey(version: player.libraryVersion, filters: filters, query: query,
+                            section: section, group: group, reverse: reverse, activity: player.activity, used: used)
+        if let cached, cached.0 == key { return cached.1 }
+        var results = section.items(player.library, activity: player.activity, playing: used, reverse: reverse)
+        let search = LibrarySearch(query)
+        let unrestricted = filters == .libraryDefaults
+        if !unrestricted || !search.empty || group != nil {
+            results = results.filter { item in
+                let folder = item.folder
+                return (group?.folders.contains(folder) ?? true) && (unrestricted || filters.accepts(item))
+                    && player.matches(folder, search: search, used: used)
+            }
+        }
+        cached = (key, results)
+        return results
     }
     func resetLibrarySearch() {
         section = .all
+        groupID = nil
         query = ""
         filters = .libraryDefaults
     }
@@ -37,6 +77,8 @@ final class ContentViewModel: ObservableObject {
             return
         }
         section = .all
+        groupID = nil
+        selection.end()
         query = ""
         player.selectedFolder = wallpaper.folder
     }

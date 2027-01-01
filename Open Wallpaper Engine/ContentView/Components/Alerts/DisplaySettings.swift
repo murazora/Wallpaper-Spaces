@@ -2,21 +2,34 @@ import SwiftUI
 
 struct DisplaySettings: View {
     @ObservedObject var player: WallpaperViewModel
+    let candidate: String?
+    let batch: [String]?
     @State private var profiles: ProfileEditor.Request?
+    @State private var showingSchedule = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("应用范围").font(.headline)
+            HStack(spacing: 9) {
+                Text("桌面").font(.headline)
                 Spacer()
+                Button {
+                    showingSchedule = true
+                } label: {
+                    if player.scheduleIssues.isEmpty {
+                        Text("定时")
+                    } else {
+                        Label("定时", systemImage: "exclamationmark.circle.fill").foregroundStyle(.orange)
+                    }
+                }.help("按时间切换壁纸或桌面方案").accessibilityLabel("定时切换")
+                    .keyboardShortcut("t", modifiers: [.command, .shift])
                 Button("方案") {
                     profiles = ProfileEditor.Request(targets:player.targets)
                 }.help("保存和切换桌面方案").accessibilityLabel("桌面方案")
                 Button {
-                    player.editRotation(player.targets)
+                    player.editRotation(player.targets, choosing: batch)
                 } label: {
-                    Label("轮播", systemImage: "rectangle.stack").labelStyle(.titleAndIcon)
-                }.disabled(player.targets.isEmpty)
+                    Text("轮播")
+                }.disabled(player.targets.isEmpty || (batch?.count ?? 2) < 2)
                     .help("为勾选的桌面设置轮播（⇧⌘L）")
                     .accessibilityLabel("设置轮播")
                     .keyboardShortcut("l", modifiers: [.command, .shift])
@@ -37,8 +50,12 @@ struct DisplaySettings: View {
                     }
                 }
             }
+            if player.showTerminal && batch == nil {
+                KaliTerminalRow(player: player, terminal: player.terminal)
+            }
         }
         .sheet(item:$profiles) { request in ProfileEditor(request:request, player:player) }
+        .sheet(isPresented: $showingSchedule) { ScheduleEditor(player: player, candidate: candidate) }
     }
 }
 

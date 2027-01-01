@@ -3,11 +3,13 @@ import SwiftUI
 struct ExplorerItem: View {
     let item: WEWallpaper
     @ObservedObject var player: WallpaperViewModel
+    let selection: LibrarySelection
+    let choose: () -> Void
 
     var body: some View {
-        let chosen = item.folder == player.selectedFolder
+        let chosen = selection.active ? selection.folders.contains(item.folder) : item.folder == player.selectedFolder
         let spaces = player.layout.spaces.filter { player.assignments.folders[$0.id] == item.folder }
-        Button { player.selectedFolder = item.folder } label: {
+        Button(action: choose) {
             VStack(alignment: .leading, spacing: 9) {
                 WallpaperThumbnail(item: item)
                     .overlay(alignment: .bottomLeading) {
@@ -28,7 +30,16 @@ struct ExplorerItem: View {
             }.contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .modifier(WallpaperDragSource(item: item, player: player))
+        .modifier(WallpaperDragSource(item: item, player: player, enabled: !selection.active))
+        .overlay(alignment: .topLeading) {
+            if selection.active {
+                Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(chosen ? Color.white : Color.primary, Color.accentColor)
+                    .font(.title2).background(.regularMaterial, in: Circle())
+                    .padding(8).allowsHitTesting(false)
+            }
+        }
         .overlay(alignment: .topTrailing) {
             if player.activity.favorites.contains(item.folder) {
                 Image(systemName: "heart.fill").foregroundStyle(.pink).font(.caption)
@@ -36,7 +47,7 @@ struct ExplorerItem: View {
                     .padding(7).allowsHitTesting(false).accessibilityLabel("已收藏")
             }
         }
-        .help(item.title + " · 拖到桌面或右侧预览以应用")
+        .help(item.title + (selection.active ? " · 按住 ⇧ 连选" : " · 拖到桌面或右侧预览以应用"))
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }

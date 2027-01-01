@@ -69,7 +69,8 @@ struct WorkflowTests {
         let a = testIDs[0], b = testIDs[1], c = testIDs[2]
         let support = DesktopSupport(version: CommandLine.arguments.contains("--legacy") ? 13 : 26,
                                      includesProvider: true)
-        let player = WallpaperViewModel(support: support, discover: { layout })
+        let receiver = TestTerminalReceiver()
+        let player = WallpaperViewModel(support: support, terminal: receiver.target, discover: { layout })
         AppDelegate.shared.wallpaperViewModel = player
         player.start()
         let workshop = WorkshopModel(displayPreview: { _ in })
@@ -78,6 +79,7 @@ struct WorkflowTests {
                   player.assignments.folders.isEmpty && !player.menuBarSync.enabled, "isolated fresh library")
         let first = player.library.first { $0.folder == "Sample-0" }!
         let second = player.library.first { $0.folder == "Sample-1" }!
+        try verifyScheduling(layout: layout, support: support, first: first, second: second)
         // Exercise the actual pre-Tahoe provider and Transferable decoder.
         // The display and targets are synthetic. No system window is created.
         var dropLayout = layout
@@ -204,6 +206,8 @@ struct WorkflowTests {
                   && statusImage.tiffRepresentation?.isEmpty == false,
                   "menu icon renders at status-bar size and follows system appearance")
         let dock = delegate.applicationDockMenu(NSApp)!
+        try check(dock.item(withTitle: "暂停一段时间")?.submenu?.items.map(\.tag) == [15, 30, 60, 120],
+                  "Dock exposes all temporary pause durations")
         try check(dock.item(withTitle:"桌面方案")?.submenu?.items.first?.title == "工作 · 桌面 1、3",
                   "quick switch in Dock menu")
         try check(dock.items.contains { $0.title == "菜单栏选中颜色跟随壁纸" } == player.menuBarSync.available &&
@@ -211,6 +215,7 @@ struct WorkflowTests {
         try check(dock.items.contains { $0.title == "锁屏跟随桌面…" } == support.lockScreen,
                   "the Dock advertises lock screens only with a supported provider")
         try await checkPresentation(player: player, first: first, layout: layout)
+        try await verifyTerminal(player: player, receiver: receiver, first: first, second: second)
         player.removeProfile(profile.id)
         try check(DesktopProfile.load(from:defaults).isEmpty && player.assignments.folders[c] == nil &&
                   player.assignments.rotations[a] != nil, "removing a profile keeps playback")
@@ -330,14 +335,45 @@ extension WorkflowTests {
             throw Failure(description:"AppKit undo and redo actions")
         }
         print("ok AppKit responder chain undo and redo")
+        let browser = delegate.contentViewModel
+        browser.query = "aurora"
+        delegate.mainWindowController.selectAll(nil)
+        guard browser.selection.active && browser.selection.folders == ["Sample-1"] else {
+            throw Failure(description: "select filtered wallpapers")
+        }
+        browser.selection.end()
+        browser.query = ""
+        browser.workshopVisible = true
+        delegate.mainWindowController.selectAll(nil)
+        guard !browser.selection.active else { throw Failure(description: "Workshop Select All") }
+        browser.workshopVisible = false
+        print("ok Select All uses filtered results and leaves the Workshop untouched")
         try await render(library, "library", .init(width:1060,height:686))
         if snapshot {
             library.appearance = NSAppearance(named:.darkAqua)
             try await render(library, "dark", .init(width:1060,height:686))
             library.appearance = NSAppearance(named:.aqua)
-            delegate.contentViewModel.isFilterReveal = true
+            browser.isFilterReveal = true
             try await render(library, "compact", .init(width:900,height:604))
-            delegate.contentViewModel.isFilterReveal = false
+            browser.isFilterReveal = false
+            let oldRate = player.playRate
+            player.terminalEnabled = false
+            try await render(library, "standard", .init(width:1060,height:686))
+            browser.selection.selectAll(["Sample-0","Sample-1","Sample-3"])
+            browser.query = "type:视频"
+            try await render(library, "batch", .init(width:1060,height:686))
+            player.pause(for: .halfHour)
+            _ = player.saveGroup(name:"深夜和清晨的城市风景", including: Set(player.library.map(\.folder)))
+            browser.groupID = player.groups.last?.id
+            library.appearance = NSAppearance(named:.darkAqua)
+            try await render(library, "batch-small", .init(width:900,height:604))
+            library.appearance = NSAppearance(named:.aqua)
+            browser.selection.end()
+            browser.query = ""
+            browser.groupID = nil
+            if let group = player.groups.last { player.removeGroup(group.id) }
+            player.playRate = oldRate
+            player.terminalEnabled = true
             let editor = RotationEditorRequest(targets:layout.current, initial:["Sample-0","Sample-1","Sample-2"],
                                                seconds:900, shuffled:false, replacing:false)
             let window = NSWindow(contentRect: .init(x:0,y:0,width:758,height:502),
@@ -347,6 +383,24 @@ extension WorkflowTests {
             try await render(window, "rotation", .init(width:758,height:502))
             window.contentView = NSHostingView(rootView: ProfileEditor(request:.init(targets:layout.ids), player:player))
             try await render(window, "profiles", .init(width:520,height:426))
+            if let work = player.profiles.first {
+                let day = Date()
+                let examples = [
+                    DesktopSchedule(minute: 9 * 60, days: DesktopSchedule.workdays, targets: work.targets, action: .profile(work.id)),
+                    DesktopSchedule(minute: 18 * 60, days: DesktopSchedule.everyday, targets: layout.current, action: .wallpaper("Sample-7")),
+                    DesktopSchedule(minute: 23 * 60, days: DesktopSchedule.everyday, targets: layout.current, action: .system)
+                ]
+                for entry in examples {
+                    if let error = player.saveSchedule(entry, now: day) { throw Failure(description: error) }
+                }
+                let morning = Calendar.current.date(bySettingHour: 6, minute: 45, second: 0, of: day)!
+                window.contentView = NSHostingView(rootView: ScheduleEditor(player:player, candidate:first.folder, now:morning)
+                    .environment(\.controlActiveState, .key))
+                try await render(window, "schedule", .init(width:596,height:510))
+                window.appearance = NSAppearance(named:.darkAqua)
+                try await render(window, "schedule-dark", .init(width:596,height:510))
+                for entry in examples { player.removeSchedule(entry.id) }
+            }
             window.close()
         }
         for i in 0...4 where i != 2 || player.support.lockScreen {
@@ -400,13 +454,18 @@ extension WorkflowTests {
         if snapshot {
             let dir = FileManager.default.temporaryDirectory.appendingPathComponent("UI-Samples")
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories:true)
-            guard let bitmap = content.bitmapImageRepForCachingDisplay(in: content.bounds) else {
+            let scale = CommandLine.arguments.contains("--retina") ? 2 : 1
+            guard let bitmap = NSBitmapImageRep(bitmapDataPlanes:nil,
+                pixelsWide:Int(content.bounds.width) * scale, pixelsHigh:Int(content.bounds.height) * scale,
+                bitsPerSample:8, samplesPerPixel:4, hasAlpha:true, isPlanar:false,
+                colorSpaceName:.deviceRGB, bytesPerRow:0, bitsPerPixel:0) else {
                 throw Failure(description:"bitmap \(name)")
             }
+            bitmap.size = content.bounds.size
             content.cacheDisplay(in:content.bounds, to:bitmap)
             let url = dir.appendingPathComponent(name + ".png")
             guard let flat = NSBitmapImageRep(bitmapDataPlanes:nil,
-                pixelsWide:Int(content.bounds.width), pixelsHigh:Int(content.bounds.height),
+                pixelsWide:Int(content.bounds.width) * scale, pixelsHigh:Int(content.bounds.height) * scale,
                 bitsPerSample:8, samplesPerPixel:4, hasAlpha:true, isPlanar:false,
                 colorSpaceName:.deviceRGB, bytesPerRow:0, bitsPerPixel:0),
                   let context = NSGraphicsContext(bitmapImageRep:flat) else {
@@ -414,6 +473,7 @@ extension WorkflowTests {
             }
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = context
+            context.cgContext.scaleBy(x: CGFloat(scale), y: CGFloat(scale))
             window.effectiveAppearance.performAsCurrentDrawingAppearance {
                 NSColor.windowBackgroundColor.setFill()
                 content.bounds.fill()

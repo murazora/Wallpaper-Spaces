@@ -18,6 +18,9 @@ struct LibraryActivity: Equatable, Codable {
     mutating func toggleFavorite(_ folder: String) {
         if !favorites.insert(folder).inserted { favorites.remove(folder) }
     }
+    mutating func setFavorite(_ enabled: Bool, for folders: Set<String>) {
+        if enabled { favorites.formUnion(folders) } else { favorites.subtract(folders) }
+    }
     mutating func record(_ folder: String) {
         guard recent.first != folder else { return }
         recent.removeAll { $0 == folder }

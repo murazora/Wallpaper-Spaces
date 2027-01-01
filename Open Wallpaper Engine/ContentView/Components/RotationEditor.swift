@@ -29,10 +29,12 @@ struct RotationEditor: View {
     }
 
     private var items: [WEWallpaper] {
-        player.library.filter {
+        let search = LibrarySearch(query)
+        let used = player.usedFolders
+        return player.library.filter {
             eligible.contains($0.folder) && browser.filters.accepts($0)
             && (!favoritesOnly || player.activity.favorites.contains($0.folder))
-            && $0.matches(search: query)
+            && player.matches($0.folder, search: search, used: used)
         }
     }
 

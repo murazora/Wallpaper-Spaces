@@ -13,6 +13,7 @@ struct ExplorerItemMenu: View {
         Button(player.activity.favorites.contains(item.folder) ? "取消本机收藏" : "加入本机收藏") {
             player.toggleFavorite(item.folder)
         }
+        GroupMembershipMenu(browser: viewModel, player: player, folders: [item.folder])
         Divider()
         Menu("应用到桌面") {
             ForEach(player.layout.spaces) { space in
@@ -20,6 +21,9 @@ struct ExplorerItemMenu: View {
             }
             Divider()
             Button("所有桌面") { player.apply(item, to: player.layout.ids) }
+        }
+        if player.showTerminal {
+            KaliTerminalAction(item: item, player: player)
         }
         Divider()
         Button("编辑名称与标签…") { viewModel.editing = item }

@@ -7,6 +7,7 @@ struct DesktopSupport: Equatable {
     let includesProvider: Bool
 
     var systemPictures: Bool { version == 26 }
+    var kaliTerminal: Bool { version >= 14 }
     var lockScreen: Bool { systemPictures && includesProvider }
 
     static var current: Self {

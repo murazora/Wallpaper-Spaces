@@ -1,6 +1,6 @@
 # 编译和测试
 
-[返回首页](../README.md)　·　[使用指南](Guide.md)　·　[发布版本](https://github.com/murazora/Wallpaper-Spaces/releases)
+[返回首页](../README.md)　·　[English](../README.en.md)　·　[使用指南](Guide.md)　·　[发布版本](https://github.com/murazora/Wallpaper-Spaces/releases)
 
 ## 环境
 
@@ -33,6 +33,7 @@ WALLPAPER_ARCH=x86_64 ./script/build_and_run.sh --build
 
 ```sh
 ./script/build_and_run.sh --test
+./script/build_and_run.sh --benchmark
 ./script/test_workflows.sh
 ./script/test_workflows.sh --legacy
 ./script/test_scene.sh
@@ -44,7 +45,11 @@ dotnet test SteamSupport/SteamHelper/Tests -c Release
 | 入口 | 检查范围 |
 | --- | --- |
 | `Tests/main.swift` 与 `Tests/PlaybackTests.swift` | 桌面重排和移除、多屏、恢复和持久化，项目解析、路径边界、筛选和锁屏缓存 |
-| `Tests/WorkflowTests.swift` | 独立测试沙盒中的 SwiftUI、AppKit、AVFoundation、离线工坊、拖放、下载队列和桌面方案。加 `--legacy` 模拟 macOS 13 的可用功能，加 `--snapshots` 导出界面 |
+| `Tests/ScheduleAndLibraryTests.swift` | 夏令时、跨周、同一桌面冲突、唤醒补偿、检索语法及可见范围多选 |
+| `Tests/LibraryBenchmark.swift` | `--benchmark` 以优化构建比较 5,000 条合成记录的搜索。先核对结果一致，再分别报告建索引时间与 15 次查询的中位数，不含磁盘读取、图片解码或界面绘制 |
+| `Tests/ScheduleWorkflows.swift` | 在独立偏好设置中模拟重新启动、撤销定时暂停、分组操作、桌面变动和下载竞态 |
+| `Tests/KaliTerminalTests.swift` | 用模拟接收方检查快速切换、文件类型、沙盒交接和失败反馈，测试不修改本机终端 |
+| `Tests/WorkflowTests.swift` | 独立测试沙盒中的 SwiftUI、AppKit、AVFoundation、离线工坊、拖放、下载队列和桌面方案。加 `--legacy` 模拟 macOS 13 的可用功能，加 `--snapshots --retina` 以两倍分辨率导出离线示例界面 |
 | `Tests/ScenePlayback.swift` | 用临时 scene.pkg 验证 Metal 首帧、暂停、恢复和停止 |
 | `Tests/NativeLock.swift` | macOS 26 上用两个临时沙盒程序检查锁屏素材交接及渲染 |
 | `SteamSupport/SteamHelper/Tests` | 组件协议、登录状态、队列、下载参数与缓存回归测试 |
@@ -59,6 +64,9 @@ dotnet test SteamSupport/SteamHelper/Tests -c Release
 - [DesktopSpaces.swift](../Open%20Wallpaper%20Engine/Services/DesktopSpaces.swift) 通过 SkyLight 的非公开接口读取桌面，按 UUID 保存分配。若接口不可用则保留分配并停止覆盖。SwiftUI 管理壁纸库，AppKit 在系统背景与访达图标之间承载播放器。
 - [WallpaperDrag.swift](../Open%20Wallpaper%20Engine/ContentView/Components/WallpaperDrag.swift) 用临时标识在进程内传递拖放动作。macOS 26 使用拖动会话回调，旧版使用 NSItemProvider。松手时重新核对目标桌面，避免误改刚刚重排的桌面。
 - [WallpaperViewModel.swift](../Open%20Wallpaper%20Engine/Services/WallpaperViewModel.swift) 在桌面首次可见时创建播放器，隐藏时暂停或释放资源。每个视频单独使用 AVQueuePlayer 和 AVPlayerLooper。
+- [DesktopSchedule.swift](../Open%20Wallpaper%20Engine/Services/DesktopSchedule.swift) 按本地日历计算上次与下次触发时刻。应用已有的桌面同步流程会检查到期事件，休眠期间不创建唤醒任务。每个桌面只提交最近的切换结果。
+- [LibrarySearch.swift](../Open%20Wallpaper%20Engine/Services/LibrarySearch.swift) 在本地项目刷新时规范化标题与标签。筛选结果跟随资料库版本、分组、检索条件和使用状态更新。
+- [KaliTerminalBridge.swift](../Open%20Wallpaper%20Engine/Services/KaliTerminalBridge.swift) 是可选的 macOS 14+ 发送接口。正常构建无需安装接收程序，未检测到接收方时隐藏入口。分发时无需额外拷贝终端文件。
 - 发布包启用 App Sandbox 与 Hardened Runtime，使用本地临时签名，未经 Apple 公证。`--verify` 会实际启动播放器。其他调试参数包括 `--debug`、`--logs` 和 `--telemetry`。
 
-本项目修改自 [Open Wallpaper Engine v0.5.2](https://github.com/haren724/wallpaper-player-mac/tree/v0.5.2)（提交 `a6522eb5eac5a1e0cb968ecaf477314bf698c9b2`）。2026 年 12 月修改，保留 [GPLv3 许可证](../LICENSE) 和[原作者署名](../AUTHORS.md)。[场景渲染器](../SceneEngine/README.md)、[Steam 组件](../SteamSupport/README.md)及[锁屏扩展](../NativeWallpaper/README.md)各自附有集成说明及第三方许可。
+本项目修改自 [Open Wallpaper Engine v0.5.2](https://github.com/haren724/wallpaper-player-mac/tree/v0.5.2)（提交 `a6522eb5eac5a1e0cb968ecaf477314bf698c9b2`）。2026 年 12 月至 2027 年 1 月修改，保留 [GPLv3 许可证](../LICENSE) 和[原作者署名](../AUTHORS.md)。[场景渲染器](../SceneEngine/README.md)、[Steam 组件](../SteamSupport/README.md)及[锁屏扩展](../NativeWallpaper/README.md)各自附有集成说明及第三方许可。
